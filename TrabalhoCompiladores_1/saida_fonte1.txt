@@ -1,0 +1,58 @@
+=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================
+Lexema                    | Token               
+--------------------------+----------------------
+int                       | TK_RESERVADA        
+main                      | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+int                       | TK_RESERVADA        
+contador                  | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+0                         | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+float                     | TK_RESERVADA        
+valor                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+3.14                      | TK_FLOAT            
+;                         | TK_PONTUACAO        
+while                     | TK_RESERVADA        
+(                         | TK_PARENTESES       
+contador                  | TK_IDENTIFICADOR    
+<=                        | TK_OP_RELACIONAL    
+10                        | TK_INTEIRO          
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+contador                  | TK_IDENTIFICADOR    
+++                        | TK_OP_ARITMETICO    
+;                         | TK_PONTUACAO        
+}                         | TK_CHAVES           
+if                        | TK_RESERVADA        
+(                         | TK_PARENTESES       
+valor                     | TK_IDENTIFICADOR    
+!=                        | TK_OP_RELACIONAL    
+0.0                       | TK_FLOAT            
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+return                    | TK_RESERVADA        
+1                         | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+}                         | TK_CHAVES           
+}                         | TK_CHAVES           
+
+=================== TABELA 2: TABELA DE SIMBOLOS ===================
+Nome                 | Tipo         | 1a Linha | Ocorrencias 
+---------------------+--------------+----------+-------------
+main                 | int          | 1        | 1           
+contador             | int          | 2        | 3           
+valor                | float        | 3        | 2           
+
+=================== TABELA 3: ERROS LEXICOS ===================
+Lexema               | Motivo                       | Linha  | Coluna
+---------------------+------------------------------+--------+--------
+(nenhum erro lexico encontrado)
+
+=================== ANALISE SINTATICA ===================
+Nenhum erro sintatico encontrado.
+
+Arvore sintatica gravada em: arvores_fonte1.txt

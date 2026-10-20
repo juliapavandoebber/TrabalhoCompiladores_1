@@ -1,0 +1,51 @@
+PROGRAMA
+└── DECLARACAO_FUNCAO
+    ├── int
+    ├── main
+    ├── (
+    ├── )
+    └── BLOCO
+        ├── {
+        ├── DECLARACAO_VARIAVEL
+        │   ├── int
+        │   ├── contador
+        │   ├── =
+        │   ├── 0
+        │   └── ;
+        ├── DECLARACAO_VARIAVEL
+        │   ├── float
+        │   ├── valor
+        │   ├── =
+        │   ├── 3.14
+        │   └── ;
+        ├── LACO_WHILE
+        │   ├── while
+        │   ├── (
+        │   ├── EXPRESSAO_RELACIONAL
+        │   │   ├── contador
+        │   │   ├── <=
+        │   │   └── 10
+        │   ├── )
+        │   └── BLOCO
+        │       ├── {
+        │       ├── COMANDO_INCREMENTO
+        │       │   ├── contador
+        │       │   ├── ++
+        │       │   └── ;
+        │       └── }
+        ├── CONDICIONAL
+        │   ├── if
+        │   ├── (
+        │   ├── EXPRESSAO_RELACIONAL
+        │   │   ├── valor
+        │   │   ├── !=
+        │   │   └── 0.0
+        │   ├── )
+        │   └── BLOCO
+        │       ├── {
+        │       ├── COMANDO_RETORNO
+        │       │   ├── return
+        │       │   ├── 1
+        │       │   └── ;
+        │       └── }
+        └── }

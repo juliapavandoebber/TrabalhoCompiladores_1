@@ -1,11 +1,19 @@
 int main() {
     int valor = 10;
-    
-    @valor = 20; 
-    
+
+    @valor = 20;
+
     string texto = "Oi ;
 
     int 123variavel = 5;
-    
-    $
+
+    if (valor > 5 {
+        valor = 50;
+    }
+
+    while valor < 100) {
+        valor = valor + 1
+    }
+
+    return
 }

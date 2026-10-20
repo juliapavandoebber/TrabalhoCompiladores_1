@@ -1,0 +1,17 @@
+int main() {
+    int idade = 20;
+    int x = 0;
+    int y = 10;
+    float altura = 1.75;
+
+    if (idade > 18) {
+        x = x + 1;
+    }
+
+    while (x < 5) {
+        x = x + 1;
+    }
+
+    y = y + x;
+    return 0;
+}

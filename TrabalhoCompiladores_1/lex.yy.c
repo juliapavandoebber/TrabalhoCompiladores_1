@@ -282,24 +282,25 @@ static void yy_fatal_error YY_PROTO(( yyconst char msg[] ));
 	*yy_cp = '\0'; \
 	yy_c_buf_p = yy_cp;
 
-#define YY_NUM_RULES 22
-#define YY_END_OF_BUFFER 23
-static yyconst short int yy_accept[122] =
+#define YY_NUM_RULES 27
+#define YY_END_OF_BUFFER 28
+static yyconst short int yy_accept[135] =
     {   0,
-        0,    0,   23,   21,   19,   20,    9,   21,   21,   21,
-       11,    7,    7,   14,    7,    7,   21,    4,    7,    8,
-       10,    8,    2,   13,    7,    2,    2,    2,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,   12,   21,
-       19,    8,    0,   17,    5,    9,    0,   10,    7,    4,
-        3,   15,    0,   18,    4,   16,    2,    2,    2,    2,
-        2,    2,    2,    1,    2,    2,    2,    1,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,    6,    0,
-       15,    0,   16,   16,    2,    2,    2,    2,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
+        0,    0,    0,    0,   28,   26,   24,   25,   14,   26,
+       16,   26,   17,   12,   12,   20,   12,   12,   26,    9,
+       12,   13,   15,   13,    7,   19,   12,   16,    7,    7,
+        7,    7,    7,    7,    7,    7,    7,    7,    7,    7,
+        7,   18,   16,    4,    3,    4,   24,   13,    0,   22,
+       10,   14,    0,   15,   12,    9,    8,    1,    5,    0,
+       23,    9,   21,   16,    7,    7,    7,    7,    7,    7,
+        7,    6,    7,    7,    7,    6,    7,    7,    7,    7,
+        7,    7,    7,    7,    7,    7,    7,    2,   11,    0,
+        5,    0,   21,   21,    7,    7,    7,    7,    7,    7,
 
-        2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
-        0
+        7,    7,    7,    7,    7,    7,    7,    7,    7,    7,
+        7,    7,    7,    7,    7,    7,    7,    7,    7,    7,
+        7,    7,    7,    7,    7,    7,    7,    7,    7,    7,
+        7,    7,    7,    0
     } ;
 
 static yyconst int yy_ec[256] =
@@ -313,11 +314,11 @@ static yyconst int yy_ec[256] =
        19,   20,    1,    1,   21,   21,   21,   21,   21,   21,
        21,   21,   21,   21,   21,   21,   21,   21,   21,   21,
        21,   21,   21,   21,   21,   21,   21,   21,   21,   21,
-       22,   23,   22,    1,   24,    1,   25,   26,   27,   28,
+       22,   23,   22,   24,   25,    1,   26,   27,   28,   29,
 
-       29,   30,   31,   32,   33,   21,   34,   35,   36,   37,
-       38,   39,   21,   40,   41,   42,   43,   44,   45,   46,
-       47,   21,   48,   49,   48,    1,    1,    1,    1,    1,
+       30,   31,   32,   33,   34,   21,   35,   36,   37,   38,
+       39,   40,   21,   41,   42,   43,   44,   45,   46,   47,
+       48,   21,   49,   50,   49,   51,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
@@ -334,111 +335,120 @@ static yyconst int yy_ec[256] =
         1,    1,    1,    1,    1
     } ;
 
-static yyconst int yy_meta[50] =
+static yyconst int yy_meta[52] =
     {   0,
         1,    1,    2,    1,    1,    1,    1,    1,    1,    3,
         1,    3,    3,    1,    4,    1,    1,    1,    1,    1,
-        4,    1,    1,    5,    4,    4,    4,    4,    4,    4,
+        4,    1,    1,    1,    5,    4,    4,    4,    4,    4,
         4,    4,    4,    4,    4,    4,    4,    4,    4,    4,
-        4,    4,    4,    4,    4,    4,    4,    1,    1
+        4,    4,    4,    4,    4,    4,    4,    4,    1,    1,
+        1
     } ;
 
-static yyconst short int yy_base[129] =
+static yyconst short int yy_base[143] =
     {   0,
-        0,    0,  194,  195,  191,  195,  173,   47,  185,    0,
-      195,  171,   41,  195,   42,  174,   39,   52,  195,  169,
-      168,  167,    0,  195,  195,   28,   38,   40,  150,   36,
-       43,  146,  154,  140,   43,  143,  148,    0,  195,  130,
-      176,  195,   79,  195,  195,  195,  170,  195,  195,   76,
-      161,    0,  160,  159,   82,  158,    0,  134,  142,  128,
-      144,  131,  137,  123,  124,  126,  123,    0,  123,  119,
-      123,  117,   47,   56,  111,  118,  123,  122,  195,  139,
-        0,   88,    0,  138,  117,  126,  123,  109,  107,  121,
-      117,  120,  106,  112,   99,   99,   66,  103,  101,  109,
+        0,    0,   49,   50,  215,  216,  212,  216,  194,   51,
+      206,    0,  216,  192,   45,  216,   50,  195,   52,   60,
+      216,   49,  190,   57,    0,  216,  216,  216,   39,   48,
+       49,  172,   46,   52,  168,  176,  162,   51,  165,   53,
+        0,  216,  153,  216,  216,  188,  199,  216,   88,  216,
+      216,  216,  193,  216,  216,   85,  184,  216,    0,  183,
+      182,   91,  181,  216,    0,  156,  164,  150,  166,  153,
+      159,  145,  146,  148,  145,    0,  145,  141,  145,   70,
+       76,   79,  134,  141,  146,  145,  144,  216,  216,  162,
+        0,   97,    0,  161,  139,  148,  145,  131,  129,  143,
 
-      109,  101,  101,  102,   91,   97,   89,   90,   89,   88,
-       71,   80,   61,   76,   75,   60,   56,   58,   46,   17,
-      195,  109,   51,  112,  114,  119,  121,  123
+      139,  142,  128,  134,  136,  120,  120,   74,  124,  122,
+      130,  130,  122,  114,  121,  122,  111,  117,  109,  110,
+      109,  115,  110,  119,  100,  115,  107,   89,   73,   77,
+       86,   79,   20,  216,  120,  125,   53,  128,  130,  135,
+      137,  139
     } ;
 
-static yyconst short int yy_def[129] =
+static yyconst short int yy_def[143] =
     {   0,
-      121,    1,  121,  121,  121,  121,  121,  122,  121,  123,
-      121,  121,  121,  121,  121,  121,  121,  124,  121,  121,
-      121,  121,  125,  121,  121,  125,  125,  125,  125,  125,
-      125,  125,  125,  125,  125,  125,  125,  125,  121,  121,
-      121,  121,  122,  121,  121,  121,  121,  121,  121,  121,
-      121,  126,  121,  121,  124,  127,  125,  125,  125,  125,
-      125,  125,  125,  125,  125,  125,  125,  125,  125,  125,
-      125,  125,  125,  125,  125,  125,  125,  125,  121,  121,
-      126,  121,  128,  127,  125,  125,  125,  125,  125,  125,
-      125,  125,  125,  125,  125,  125,  125,  125,  125,  125,
+      134,    1,  135,  135,  134,  134,  134,  134,  134,  136,
+      134,  137,  134,  134,  134,  134,  134,  134,  134,  138,
+      134,  134,  134,  134,  139,  134,  134,  134,  139,  139,
+      139,  139,  139,  139,  139,  139,  139,  139,  139,  139,
+      139,  134,  134,  134,  134,  134,  134,  134,  136,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  140,  134,
+      134,  138,  141,  134,  139,  139,  139,  139,  139,  139,
+      139,  139,  139,  139,  139,  139,  139,  139,  139,  139,
+      139,  139,  139,  139,  139,  139,  139,  134,  134,  134,
+      140,  134,  142,  141,  139,  139,  139,  139,  139,  139,
 
-      125,  125,  125,  125,  125,  125,  125,  125,  125,  125,
-      125,  125,  125,  125,  125,  125,  125,  125,  125,  125,
-        0,  121,  121,  121,  121,  121,  121,  121
+      139,  139,  139,  139,  139,  139,  139,  139,  139,  139,
+      139,  139,  139,  139,  139,  139,  139,  139,  139,  139,
+      139,  139,  139,  139,  139,  139,  139,  139,  139,  139,
+      139,  139,  139,    0,  134,  134,  134,  134,  134,  134,
+      134,  134
     } ;
 
-static yyconst short int yy_nxt[245] =
+static yyconst short int yy_nxt[268] =
     {   0,
-        4,    5,    6,    7,    8,    9,   10,   11,   12,   13,
-       14,   15,   16,   17,   18,   19,   14,   20,   21,   22,
-       23,   24,   25,    4,   23,   26,   27,   28,   29,   30,
-       23,   23,   31,   23,   32,   23,   23,   23,   23,   33,
-       34,   35,   23,   36,   37,   38,   23,   39,   40,   44,
-       49,   45,   52,   49,   47,   50,   50,   48,   68,   48,
-       48,   53,   60,   53,   54,   58,   55,   59,   63,   61,
-       66,   96,   68,   67,   74,   62,   68,   64,   69,   70,
-       98,   44,   75,   45,   68,   53,   97,   53,   80,   76,
-       50,   53,   68,   53,   54,   99,   55,   53,  111,   53,
+        6,    7,    8,    9,   10,   11,   12,   13,   14,   15,
+       16,   17,   18,   19,   20,   21,   16,   22,   23,   24,
+       25,   26,   27,   28,    6,   25,   29,   30,   31,   32,
+       33,   25,   25,   34,   25,   35,   25,   25,   25,   25,
+       36,   37,   38,   25,   39,   40,   41,   25,   42,   43,
+       28,   45,   45,   50,   55,   51,   53,   46,   46,   56,
+       58,   55,   76,   54,   56,   59,   64,   48,   54,   60,
+       54,   60,   61,   68,   62,   48,   64,   66,   71,   67,
+       69,   74,   76,   82,   75,   86,   70,   72,   77,   78,
+       50,   83,   51,   87,   60,  105,   60,   90,   84,   56,
 
-       80,   68,   82,   68,   68,   68,  120,  119,  112,   43,
-       43,   43,   43,   43,   56,   56,   56,   57,   57,   81,
-      118,   81,   81,   81,   84,   84,   83,   83,  117,  116,
-       68,  115,   68,   68,   68,  114,   68,   68,  113,   68,
-      110,  109,   68,  108,  107,   68,  106,  105,   68,  104,
-      103,   68,   83,   51,  102,  101,  100,   68,   95,   94,
-       68,   93,   68,   92,   91,   90,   68,   89,   88,   87,
-       86,   85,   83,   51,   82,   51,   79,   41,   46,   78,
-       77,   73,   72,   71,   65,   42,   42,   42,   51,   48,
-       46,   42,   41,  121,    3,  121,  121,  121,  121,  121,
+       60,  107,   60,   61,  109,   62,   60,  123,   60,   90,
+       76,   92,  106,   76,   76,   76,  108,  124,   76,  110,
+       44,   44,   44,   44,   44,   49,   49,   49,   49,   49,
+       63,   63,   63,   65,   65,   91,   76,   91,   91,   91,
+       94,   94,   93,   93,   76,   76,  133,  132,  131,  130,
+      129,   76,  128,   76,   76,   76,  127,  126,   76,   76,
+      125,   76,  122,  121,   76,   76,  120,  119,   76,  118,
+      117,   76,  116,  115,   76,   93,   57,  114,  113,  112,
+      111,   76,  104,   76,  103,   76,  102,  101,  100,   76,
+       99,   98,   97,   96,   95,   93,   57,   92,   57,   89,
 
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121
+       47,   88,   52,   85,   81,   80,   79,   73,   48,   57,
+       54,   52,   48,   47,  134,    5,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134
     } ;
 
-static yyconst short int yy_chk[245] =
+static yyconst short int yy_chk[268] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,    1,    1,    1,    1,    1,    1,    1,    1,    8,
-       13,    8,   17,   15,  123,   13,   15,   17,  120,   13,
-       15,   18,   27,   18,   18,   26,   18,   26,   28,   27,
-       30,   73,   31,   30,   35,   27,  119,   28,   31,   31,
-       74,   43,   35,   43,  118,   50,   73,   50,   50,   35,
-       50,   55,  117,   55,   55,   74,   55,   82,   97,   82,
+        1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
+        1,    3,    4,   10,   15,   10,  137,    3,    4,   15,
+       19,   17,  133,   15,   17,   19,   22,   22,   17,   20,
+       19,   20,   20,   30,   20,   24,   24,   29,   31,   29,
+       30,   33,   34,   38,   33,   40,   30,   31,   34,   34,
+       49,   38,   49,   40,   56,   80,   56,   56,   38,   56,
 
-       82,  116,   82,  115,  114,  113,  112,  111,   97,  122,
-      122,  122,  122,  122,  124,  124,  124,  125,  125,  126,
-      110,  126,  126,  126,  127,  127,  128,  128,  109,  108,
-      107,  106,  105,  104,  103,  102,  101,  100,   99,   98,
-       96,   95,   94,   93,   92,   91,   90,   89,   88,   87,
-       86,   85,   84,   80,   78,   77,   76,   75,   72,   71,
-       70,   69,   67,   66,   65,   64,   63,   62,   61,   60,
-       59,   58,   56,   54,   53,   51,   47,   41,   40,   37,
-       36,   34,   33,   32,   29,   22,   21,   20,   16,   12,
-        9,    7,    5,    3,  121,  121,  121,  121,  121,  121,
+       62,   81,   62,   62,   82,   62,   92,  108,   92,   92,
+      132,   92,   80,  131,  130,  129,   81,  108,  128,   82,
+      135,  135,  135,  135,  135,  136,  136,  136,  136,  136,
+      138,  138,  138,  139,  139,  140,  127,  140,  140,  140,
+      141,  141,  142,  142,  126,  125,  124,  123,  122,  121,
+      120,  119,  118,  117,  116,  115,  114,  113,  112,  111,
+      110,  109,  107,  106,  105,  104,  103,  102,  101,  100,
+       99,   98,   97,   96,   95,   94,   90,   87,   86,   85,
+       84,   83,   79,   78,   77,   75,   74,   73,   72,   71,
+       70,   69,   68,   67,   66,   63,   61,   60,   57,   53,
 
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121,  121,  121,  121,  121,  121,  121,
-      121,  121,  121,  121
+       47,   46,   43,   39,   37,   36,   35,   32,   23,   18,
+       14,   11,    9,    7,    5,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134,  134,  134,  134,
+      134,  134,  134,  134,  134,  134,  134
     } ;
 
 static yy_state_type yy_last_accepting_state;
@@ -459,54 +469,129 @@ char *yytext;
 #include <string.h>
 #include <stdlib.h>
 
+#include "token.h"
+#include "tabela_simbolos.h"
+#include "arvore.h"
+#include "parser.h"
+
+#define MAX_TOKENS 8192
+
 int linha = 1;
 int coluna = 1;
 FILE *arquivo_saida = NULL;
 
-typedef struct TokenNode {
-    char lexema[100];
-    char classe[100];
-    struct TokenNode *prox;
-} TokenNode;
-
+/* Tabela 1: lista encadeada com todos os tokens validos (palavras reservadas,
+ * identificadores, literais, operadores e pontuacao), na ordem de leitura. */
 TokenNode *inicio = NULL;
 TokenNode *fim = NULL;
 
-void adicionar_token(const char* lexema, const char* classe){
+/* Tabela 3: lista encadeada exclusiva para os erros lexicos encontrados. */
+ErroLexNode *inicio_erro = NULL;
+ErroLexNode *fim_erro = NULL;
+
+/* Vetor de tokens validos, consumido pelo analisador sintatico (parser.c). */
+Token vetor_tokens[MAX_TOKENS];
+int n_vetor_tokens = 0;
+
+/* Guarda o tipo (int, float, ...) lido mais recentemente, para associar o
+ * tipo declarado ao identificador que vem logo em seguida na tabela de simbolos. */
+char aguardando_tipo[20] = "";
+
+int eh_palavra_tipo(const char *lex) {
+    static const char *tipos[] = {"int", "float", "double", "long", "bool", "char", "string", "void", NULL};
+    int i;
+    for (i = 0; tipos[i] != NULL; i++) {
+        if (strcmp(lex, tipos[i]) == 0) return 1;
+    }
+    return 0;
+}
+
+void adicionar_token(const char* lexema, TipoToken tipo, const char* classe) {
     TokenNode *novo = (TokenNode*) malloc(sizeof(TokenNode));
-    strcpy(novo->lexema, lexema);
-    strcpy(novo->classe, classe);
+    strncpy(novo->lexema, lexema, MAX_LEXEMA - 1);
+    novo->lexema[MAX_LEXEMA - 1] = '\0';
+    strncpy(novo->classe, classe, sizeof(novo->classe) - 1);
+    novo->classe[sizeof(novo->classe) - 1] = '\0';
+    novo->linha = linha;
+    novo->coluna = coluna;
     novo->prox = NULL;
 
-    if(inicio == NULL){
+    if (inicio == NULL) {
         inicio = novo;
         fim = novo;
-    }
-    else{
+    } else {
         fim->prox = novo;
         fim = novo;
     }
-}
 
-void registrar_erro(const char* lexema, const char* razao) {
-    char msg[100];
-    sprintf(msg, "ERRO: %s (L:%d, C:%d)", razao, linha, coluna);
-    adicionar_token(lexema, msg);
-}
-
-void imprimir_lista() {
-    if(!arquivo_saida) return;
-    
-    fprintf(arquivo_saida, "%-25s | %-35s\n", "Lexema", "Token");
-    fprintf(arquivo_saida, "--------------------------+------------------------------------\n");
-
-    TokenNode *atual = inicio;
-    while (atual != NULL) {
-        fprintf(arquivo_saida, "%-25s | %-35s\n", atual->lexema, atual->classe);
-        atual = atual->prox;
+    if (n_vetor_tokens < MAX_TOKENS) {
+        strncpy(vetor_tokens[n_vetor_tokens].lexema, lexema, MAX_LEXEMA - 1);
+        vetor_tokens[n_vetor_tokens].lexema[MAX_LEXEMA - 1] = '\0';
+        vetor_tokens[n_vetor_tokens].tipo = tipo;
+        vetor_tokens[n_vetor_tokens].linha = linha;
+        vetor_tokens[n_vetor_tokens].coluna = coluna;
+        n_vetor_tokens++;
     }
 }
-#line 510 "lex.yy.c"
+
+void registrar_erro_lexico(const char* lexema, const char* motivo) {
+    ErroLexNode *novo = (ErroLexNode*) malloc(sizeof(ErroLexNode));
+    strncpy(novo->lexema, lexema, MAX_LEXEMA - 1);
+    novo->lexema[MAX_LEXEMA - 1] = '\0';
+    strncpy(novo->motivo, motivo, sizeof(novo->motivo) - 1);
+    novo->motivo[sizeof(novo->motivo) - 1] = '\0';
+    novo->linha = linha;
+    novo->coluna = coluna;
+    novo->prox = NULL;
+
+    if (inicio_erro == NULL) {
+        inicio_erro = novo;
+        fim_erro = novo;
+    } else {
+        fim_erro->prox = novo;
+        fim_erro = novo;
+    }
+}
+
+void imprimir_tabela1(FILE *saida) {
+    TokenNode *atual = inicio;
+    if (!saida) return;
+
+    fprintf(saida, "%-25s | %-20s\n", "Lexema", "Token");
+    fprintf(saida, "--------------------------+----------------------\n");
+    while (atual != NULL) {
+        fprintf(saida, "%-25s | %-20s\n", atual->lexema, atual->classe);
+        atual = atual->prox;
+    }
+    if (inicio == NULL) {
+        fprintf(saida, "(nenhum token valido encontrado)\n");
+    }
+}
+
+void imprimir_tabela3(FILE *saida) {
+    ErroLexNode *atual = inicio_erro;
+    if (!saida) return;
+
+    fprintf(saida, "%-20s | %-28s | %-6s | %-6s\n", "Lexema", "Motivo", "Linha", "Coluna");
+    fprintf(saida, "---------------------+------------------------------+--------+--------\n");
+    while (atual != NULL) {
+        fprintf(saida, "%-20s | %-28s | %-6d | %-6d\n", atual->lexema, atual->motivo, atual->linha, atual->coluna);
+        atual = atual->prox;
+    }
+    if (inicio_erro == NULL) {
+        fprintf(saida, "(nenhum erro lexico encontrado)\n");
+    }
+}
+
+int contar_erros_lexicos(void) {
+    int n = 0;
+    ErroLexNode *atual = inicio_erro;
+    while (atual != NULL) { n++; atual = atual->prox; }
+    return n;
+}
+#define COMENTARIO_BLOCO 1
+
+#line 595 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -657,10 +742,10 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 70 "trab_1.l"
+#line 146 "trab_1.l"
 
 
-#line 664 "lex.yy.c"
+#line 749 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -711,13 +796,13 @@ yy_match:
 			while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
-				if ( yy_current_state >= 122 )
+				if ( yy_current_state >= 135 )
 					yy_c = yy_meta[(unsigned int) yy_c];
 				}
 			yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
 			++yy_cp;
 			}
-		while ( yy_base[yy_current_state] != 195 );
+		while ( yy_base[yy_current_state] != 216 );
 
 yy_find_action:
 		yy_act = yy_accept[yy_current_state];
@@ -745,129 +830,169 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 72 "trab_1.l"
-{ adicionar_token(yytext, "TK_RESERVADA"); coluna += yyleng; }
+#line 148 "trab_1.l"
+{ BEGIN(COMENTARIO_BLOCO); coluna += 2; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 73 "trab_1.l"
-{ adicionar_token(yytext, "TK_IDENTIFICADOR"); coluna += yyleng; }
+#line 149 "trab_1.l"
+{ BEGIN(INITIAL); coluna += 2; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 74 "trab_1.l"
-{ adicionar_token(yytext, "TK_FLOAT"); coluna += yyleng; }
+#line 150 "trab_1.l"
+{ linha++; coluna = 1; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 75 "trab_1.l"
-{ adicionar_token(yytext, "TK_INTEIRO"); coluna += yyleng; }
+#line 151 "trab_1.l"
+{ coluna++; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 76 "trab_1.l"
-{ adicionar_token(yytext, "TK_STRING"); coluna += yyleng; }
+#line 153 "trab_1.l"
+{ }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 77 "trab_1.l"
-{ adicionar_token(yytext, "TK_CHAR"); coluna += yyleng; }
+#line 155 "trab_1.l"
+{
+    adicionar_token(yytext, TK_RESERVADA, "TK_RESERVADA");
+    if (eh_palavra_tipo(yytext)) {
+        strncpy(aguardando_tipo, yytext, sizeof(aguardando_tipo) - 1);
+        aguardando_tipo[sizeof(aguardando_tipo) - 1] = '\0';
+    } else {
+        aguardando_tipo[0] = '\0';
+    }
+    coluna += yyleng;
+}
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 78 "trab_1.l"
-{ adicionar_token(yytext, "TK_OP_ARITMETICO"); coluna += yyleng; }
+#line 165 "trab_1.l"
+{
+    adicionar_token(yytext, TK_IDENTIFICADOR, "TK_IDENTIFICADOR");
+    tabela_simbolos_inserir(yytext, aguardando_tipo[0] ? aguardando_tipo : NULL, linha);
+    aguardando_tipo[0] = '\0';
+    coluna += yyleng;
+}
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 79 "trab_1.l"
-{ adicionar_token(yytext, "TK_OP_RELACIONAL"); coluna += yyleng; }
+#line 171 "trab_1.l"
+{ adicionar_token(yytext, TK_FLOAT, "TK_FLOAT"); coluna += yyleng; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 80 "trab_1.l"
-{ adicionar_token(yytext, "TK_OP_LOGICO"); coluna += yyleng; }
+#line 172 "trab_1.l"
+{ adicionar_token(yytext, TK_INTEIRO, "TK_INTEIRO"); coluna += yyleng; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 81 "trab_1.l"
-{ adicionar_token(yytext, "TK_OP_ATRIBUICAO"); coluna += yyleng; }
+#line 173 "trab_1.l"
+{ adicionar_token(yytext, TK_STRING, "TK_STRING"); coluna += yyleng; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 82 "trab_1.l"
-{ adicionar_token(yytext, "TK_PARENTESES"); coluna += yyleng; }
+#line 174 "trab_1.l"
+{ adicionar_token(yytext, TK_CHAR, "TK_CHAR"); coluna += yyleng; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 83 "trab_1.l"
-{ adicionar_token(yytext, "TK_CHAVES"); coluna += yyleng; }
+#line 175 "trab_1.l"
+{ adicionar_token(yytext, TK_OP_ARITMETICO, "TK_OP_ARITMETICO"); coluna += yyleng; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 84 "trab_1.l"
-{ adicionar_token(yytext, "TK_COLCHETES"); coluna += yyleng; }
+#line 176 "trab_1.l"
+{ adicionar_token(yytext, TK_OP_RELACIONAL, "TK_OP_RELACIONAL"); coluna += yyleng; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 85 "trab_1.l"
-{ adicionar_token(yytext, "TK_PONTUACAO"); coluna += yyleng; }
+#line 177 "trab_1.l"
+{ adicionar_token(yytext, TK_OP_LOGICO, "TK_OP_LOGICO"); coluna += yyleng; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 87 "trab_1.l"
-{ }
+#line 178 "trab_1.l"
+{ adicionar_token(yytext, TK_OP_ATRIBUICAO, "TK_OP_ATRIBUICAO"); coluna += yyleng; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 89 "trab_1.l"
-{ 
-    registrar_erro(yytext, "Identificador malformado");
-    coluna += yyleng;
-}
+#line 179 "trab_1.l"
+{ adicionar_token(yytext, TK_OP_BITWISE, "TK_OP_BITWISE"); coluna += yyleng; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 94 "trab_1.l"
-{ 
-    yytext[yyleng-1] = '\0'; 
-    registrar_erro(yytext, "String nao fechada");
-    linha++; coluna = 1; 
-}
+#line 180 "trab_1.l"
+{ adicionar_token(yytext, TK_PARENTESES, "TK_PARENTESES"); coluna += yyleng; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 100 "trab_1.l"
-{ 
-    registrar_erro(yytext, "Float sem casas decimais");
-    coluna += yyleng;
-}
+#line 181 "trab_1.l"
+{ adicionar_token(yytext, TK_CHAVES, "TK_CHAVES"); coluna += yyleng; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 105 "trab_1.l"
-{ coluna += yyleng; }
+#line 182 "trab_1.l"
+{ adicionar_token(yytext, TK_COLCHETES, "TK_COLCHETES"); coluna += yyleng; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 107 "trab_1.l"
-{ linha++; coluna = 1; }
+#line 183 "trab_1.l"
+{ adicionar_token(yytext, TK_PONTUACAO, "TK_PONTUACAO"); coluna += yyleng; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 109 "trab_1.l"
-{ 
-    registrar_erro(yytext, "Caractere invalido");
-    coluna += yyleng; 
+#line 185 "trab_1.l"
+{
+    registrar_erro_lexico(yytext, "Identificador malformado");
+    coluna += yyleng;
 }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 114 "trab_1.l"
+#line 190 "trab_1.l"
+{
+    yytext[yyleng-1] = '\0';
+    registrar_erro_lexico(yytext, "String nao fechada");
+    linha++; coluna = 1;
+}
+	YY_BREAK
+case 23:
+YY_RULE_SETUP
+#line 196 "trab_1.l"
+{
+    registrar_erro_lexico(yytext, "Float sem casas decimais");
+    coluna += yyleng;
+}
+	YY_BREAK
+case 24:
+YY_RULE_SETUP
+#line 201 "trab_1.l"
+{ coluna += yyleng; }
+	YY_BREAK
+case 25:
+YY_RULE_SETUP
+#line 203 "trab_1.l"
+{ linha++; coluna = 1; }
+	YY_BREAK
+case 26:
+YY_RULE_SETUP
+#line 205 "trab_1.l"
+{
+    registrar_erro_lexico(yytext, "Caractere invalido");
+    coluna += yyleng;
+}
+	YY_BREAK
+case 27:
+YY_RULE_SETUP
+#line 210 "trab_1.l"
 ECHO;
 	YY_BREAK
-#line 870 "lex.yy.c"
+#line 994 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
+case YY_STATE_EOF(COMENTARIO_BLOCO):
 	yyterminate();
 
 	case YY_END_OF_BUFFER:
@@ -1158,7 +1283,7 @@ static yy_state_type yy_get_previous_state()
 		while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
-			if ( yy_current_state >= 122 )
+			if ( yy_current_state >= 135 )
 				yy_c = yy_meta[(unsigned int) yy_c];
 			}
 		yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
@@ -1193,11 +1318,11 @@ yy_state_type yy_current_state;
 	while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
-		if ( yy_current_state >= 122 )
+		if ( yy_current_state >= 135 )
 			yy_c = yy_meta[(unsigned int) yy_c];
 		}
 	yy_current_state = yy_nxt[yy_base[yy_current_state] + (unsigned int) yy_c];
-	yy_is_jam = (yy_current_state == 121);
+	yy_is_jam = (yy_current_state == 134);
 
 	return yy_is_jam ? 0 : yy_current_state;
 	}
@@ -1752,7 +1877,7 @@ int main()
 	return 0;
 	}
 #endif
-#line 114 "trab_1.l"
+#line 210 "trab_1.l"
 
 
 int yywrap(){
@@ -1762,6 +1887,10 @@ int yywrap(){
 int main() {
     char nome_arquivo[100];
     char nome_saida[120];
+    char nome_arvore[120];
+    int quantidade_erros_sintaticos = 0;
+    int erros_lexicos;
+    NoAST *raiz;
 
     printf("-----------------------------------------\n");
     printf("Digite o nome do arquivo fonte para ler:\n> ");
@@ -1772,20 +1901,55 @@ int main() {
         printf("ERRO: O arquivo '%s' nao foi encontrado.\n", nome_arquivo);
         return 1;
     }
-    yyin = file; 
+    yyin = file;
+
+    tabela_simbolos_iniciar();
 
     sprintf(nome_saida, "saida_%s", nome_arquivo);
     arquivo_saida = fopen(nome_saida, "w");
 
-    printf("\nProcessando tokens e erros...\n");
-    
+    printf("\nProcessando analise lexica...\n");
     yylex();
-    imprimir_lista();
 
+    fprintf(arquivo_saida, "=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================\n");
+    imprimir_tabela1(arquivo_saida);
+
+    fprintf(arquivo_saida, "\n=================== TABELA 2: TABELA DE SIMBOLOS ===================\n");
+    tabela_simbolos_imprimir(arquivo_saida);
+
+    fprintf(arquivo_saida, "\n=================== TABELA 3: ERROS LEXICOS ===================\n");
+    imprimir_tabela3(arquivo_saida);
+    erros_lexicos = contar_erros_lexicos();
+
+    printf("Processando analise sintatica...\n");
+    parser_iniciar(vetor_tokens, n_vetor_tokens);
+    raiz = parser_executar(&quantidade_erros_sintaticos);
+
+    fprintf(arquivo_saida, "\n=================== ANALISE SINTATICA ===================\n");
+    if (quantidade_erros_sintaticos == 0) {
+        fprintf(arquivo_saida, "Nenhum erro sintatico encontrado.\n");
+    } else {
+        fprintf(arquivo_saida, "Foram encontrados %d erro(s) sintatico(s):\n", quantidade_erros_sintaticos);
+        parser_imprimir_erros(arquivo_saida);
+    }
+
+    if (erros_lexicos == 0 && quantidade_erros_sintaticos == 0) {
+        sprintf(nome_arvore, "arvores_%s", nome_arquivo);
+        FILE *arquivo_arvore = fopen(nome_arvore, "w");
+        if (arquivo_arvore) {
+            arvore_imprimir(raiz, arquivo_arvore);
+            fclose(arquivo_arvore);
+            fprintf(arquivo_saida, "\nArvore sintatica gravada em: %s\n", nome_arvore);
+        }
+    } else {
+        fprintf(arquivo_saida, "\nArvore sintatica nao gerada (o codigo-fonte contem erros).\n");
+    }
+
+    arvore_liberar(raiz);
     fclose(file);
-    if(arquivo_saida) fclose(arquivo_saida);
+    if (arquivo_saida) fclose(arquivo_saida);
 
-    printf("CONCLUIDO! Tabela gerada sem impressoes no terminal.\n");
+    printf("CONCLUIDO!\n");
     printf("Verifique o arquivo: %s\n", nome_saida);
     printf("-----------------------------------------\n");
 

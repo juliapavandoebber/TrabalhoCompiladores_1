@@ -1,0 +1,83 @@
+PROGRAMA
+└── DECLARACAO_FUNCAO
+    ├── int
+    ├── main
+    ├── (
+    ├── )
+    └── BLOCO
+        ├── {
+        ├── DECLARACAO_VARIAVEL
+        │   ├── int
+        │   ├── idade
+        │   ├── =
+        │   ├── 20
+        │   └── ;
+        ├── DECLARACAO_VARIAVEL
+        │   ├── int
+        │   ├── x
+        │   ├── =
+        │   ├── 0
+        │   └── ;
+        ├── DECLARACAO_VARIAVEL
+        │   ├── int
+        │   ├── y
+        │   ├── =
+        │   ├── 10
+        │   └── ;
+        ├── DECLARACAO_VARIAVEL
+        │   ├── float
+        │   ├── altura
+        │   ├── =
+        │   ├── 1.75
+        │   └── ;
+        ├── CONDICIONAL
+        │   ├── if
+        │   ├── (
+        │   ├── EXPRESSAO_RELACIONAL
+        │   │   ├── idade
+        │   │   ├── >
+        │   │   └── 18
+        │   ├── )
+        │   └── BLOCO
+        │       ├── {
+        │       ├── ATRIBUICAO
+        │       │   ├── x
+        │       │   ├── =
+        │       │   ├── EXPRESSAO_ARITMETICA
+        │       │   │   ├── x
+        │       │   │   ├── +
+        │       │   │   └── 1
+        │       │   └── ;
+        │       └── }
+        ├── LACO_WHILE
+        │   ├── while
+        │   ├── (
+        │   ├── EXPRESSAO_RELACIONAL
+        │   │   ├── x
+        │   │   ├── <
+        │   │   └── 5
+        │   ├── )
+        │   └── BLOCO
+        │       ├── {
+        │       ├── ATRIBUICAO
+        │       │   ├── x
+        │       │   ├── =
+        │       │   ├── EXPRESSAO_ARITMETICA
+        │       │   │   ├── x
+        │       │   │   ├── +
+        │       │   │   └── 1
+        │       │   └── ;
+        │       └── }
+        ├── ATRIBUICAO
+        │   ├── y
+        │   ├── =
+        │   ├── EXPRESSAO_ARITMETICA
+        │   │   ├── y
+        │   │   ├── +
+        │   │   └── x
+        │   └── ;
+        ├── COMANDO_RETORNO
+        │   ├── return
+        │   ├── 0
+        │   └── ;
+        └── }

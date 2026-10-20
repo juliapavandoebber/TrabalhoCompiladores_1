@@ -1,0 +1,77 @@
+=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================
+Lexema                    | Token               
+--------------------------+----------------------
+int                       | TK_RESERVADA        
+main                      | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+int                       | TK_RESERVADA        
+valor                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+10                        | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+valor                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+20                        | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+string                    | TK_RESERVADA        
+texto                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+int                       | TK_RESERVADA        
+=                         | TK_OP_ATRIBUICAO    
+5                         | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+if                        | TK_RESERVADA        
+(                         | TK_PARENTESES       
+valor                     | TK_IDENTIFICADOR    
+>                         | TK_OP_RELACIONAL    
+5                         | TK_INTEIRO          
+{                         | TK_CHAVES           
+valor                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+50                        | TK_INTEIRO          
+;                         | TK_PONTUACAO        
+}                         | TK_CHAVES           
+while                     | TK_RESERVADA        
+valor                     | TK_IDENTIFICADOR    
+<                         | TK_OP_RELACIONAL    
+100                       | TK_INTEIRO          
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+valor                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+valor                     | TK_IDENTIFICADOR    
++                         | TK_OP_ARITMETICO    
+1                         | TK_INTEIRO          
+}                         | TK_CHAVES           
+return                    | TK_RESERVADA        
+}                         | TK_CHAVES           
+
+=================== TABELA 2: TABELA DE SIMBOLOS ===================
+Nome                 | Tipo         | 1a Linha | Ocorrencias 
+---------------------+--------------+----------+-------------
+main                 | int          | 1        | 1           
+valor                | int          | 2        | 7           
+texto                | string       | 6        | 1           
+
+=================== TABELA 3: ERROS LEXICOS ===================
+Lexema               | Motivo                       | Linha  | Coluna
+---------------------+------------------------------+--------+--------
+@                    | Caractere invalido           | 4      | 5     
+"Oi ;                | String nao fechada           | 6      | 20    
+123variavel          | Identificador malformado     | 8      | 9     
+
+=================== ANALISE SINTATICA ===================
+Foram encontrados 9 erro(s) sintatico(s):
+Erro sintatico (L:8, C:5): esperado um valor (identificador, numero, string, char ou '('), encontrado 'int'
+Erro sintatico (L:8, C:21): esperado ';', encontrado '='
+Erro sintatico (L:8, C:21): esperado um comando (declaracao, atribuicao, if, while, for, do, read, write ou return), encontrado '='
+Erro sintatico (L:10, C:19): esperado ')', encontrado '{'
+Erro sintatico (L:14, C:11): esperado '(', encontrado 'valor'
+Erro sintatico (L:16, C:5): esperado ';', encontrado '}'
+Erro sintatico (L:19, C:1): esperado um valor (identificador, numero, string, char ou '('), encontrado '}'
+Erro sintatico (L:19, C:1): esperado ';', encontrado 'fim do arquivo'
+Erro sintatico (L:19, C:1): esperado '}', encontrado 'fim do arquivo'
+
+Arvore sintatica nao gerada (o codigo-fonte contem erros).
