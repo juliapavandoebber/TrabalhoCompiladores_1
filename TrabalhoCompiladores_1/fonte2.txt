@@ -7,6 +7,12 @@ int main() {
 
     int 123variavel = 5;
 
+    int valor = 99;
+
+    resultado = valor + texto;
+
+    soma(valor, 10);
+
     if (valor > 5 {
         valor = 50;
     }

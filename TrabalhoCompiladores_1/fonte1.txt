@@ -1,13 +1,33 @@
+// Programa exemplo da linguagem Pakao - sem erros lexicos, sintaticos ou semanticos
+import biblioteca;
+
+int soma(int a, int b) {
+    return a + b;
+}
+
+float media(float nota1, float nota2) {
+    float resultado = (nota1 + nota2) / 2.0;
+    return resultado;
+}
+
 int main() {
     int contador = 0;
+    int total = 0;
     float valor = 3.14;
-    
-    // Teste de laco
+    float media_final = 0.0;
+
+    /* Acumula os numeros de 0 ate 10 usando uma chamada de funcao */
     while (contador <= 10) {
+        total = soma(total, contador);
         contador++;
     }
-    
-    if (valor != 0.0) {
+
+    media_final = media(valor, 9.5);
+    write(media_final);
+
+    if (valor != 0.0 && total > 0) {
         return 1;
     }
+
+    return 0;
 }

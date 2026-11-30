@@ -287,7 +287,7 @@ static void yy_fatal_error YY_PROTO(( yyconst char msg[] ));
 static yyconst short int yy_accept[135] =
     {   0,
         0,    0,    0,    0,   28,   26,   24,   25,   14,   26,
-       16,   26,   17,   12,   12,   20,   12,   12,   26,    9,
+       16,   26,   17,   12,   12,   20,   12,   12,   12,    9,
        12,   13,   15,   13,    7,   19,   12,   16,    7,    7,
         7,    7,    7,    7,    7,    7,    7,    7,    7,    7,
         7,   18,   16,    4,    3,    4,   24,   13,    0,   22,
@@ -473,6 +473,7 @@ char *yytext;
 #include "tabela_simbolos.h"
 #include "arvore.h"
 #include "parser.h"
+#include "semantica.h"
 
 #define MAX_TOKENS 8192
 
@@ -489,22 +490,13 @@ TokenNode *fim = NULL;
 ErroLexNode *inicio_erro = NULL;
 ErroLexNode *fim_erro = NULL;
 
-/* Vetor de tokens validos, consumido pelo analisador sintatico (parser.c). */
+/* Vetor de tokens validos, consumido pelo analisador sintatico (parser.c).
+ * A tabela de simbolos nao e mais preenchida durante a varredura lexica: so o
+ * analisador sintatico sabe se um identificador esta em posicao de declaracao ou
+ * de uso, entao quem insere e quem consulta a tabela sao as acoes semanticas
+ * associadas as regras gramaticais (parser.c). */
 Token vetor_tokens[MAX_TOKENS];
 int n_vetor_tokens = 0;
-
-/* Guarda o tipo (int, float, ...) lido mais recentemente, para associar o
- * tipo declarado ao identificador que vem logo em seguida na tabela de simbolos. */
-char aguardando_tipo[20] = "";
-
-int eh_palavra_tipo(const char *lex) {
-    static const char *tipos[] = {"int", "float", "double", "long", "bool", "char", "string", "void", NULL};
-    int i;
-    for (i = 0; tipos[i] != NULL; i++) {
-        if (strcmp(lex, tipos[i]) == 0) return 1;
-    }
-    return 0;
-}
 
 void adicionar_token(const char* lexema, TipoToken tipo, const char* classe) {
     TokenNode *novo = (TokenNode*) malloc(sizeof(TokenNode));
@@ -583,6 +575,18 @@ void imprimir_tabela3(FILE *saida) {
     }
 }
 
+/* Lista os erros lexicos em uma linha cada, informando tipo e posicao do erro
+ * (formato usado na exibicao em tela). */
+void listar_erros_lexicos(FILE *saida) {
+    ErroLexNode *atual = inicio_erro;
+    if (!saida) return;
+    while (atual != NULL) {
+        fprintf(saida, "Erro lexico [%s] (L:%d, C:%d): '%s'\n",
+                atual->motivo, atual->linha, atual->coluna, atual->lexema);
+        atual = atual->prox;
+    }
+}
+
 int contar_erros_lexicos(void) {
     int n = 0;
     ErroLexNode *atual = inicio_erro;
@@ -591,7 +595,7 @@ int contar_erros_lexicos(void) {
 }
 #define COMENTARIO_BLOCO 1
 
-#line 595 "lex.yy.c"
+#line 599 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -742,10 +746,10 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 146 "trab_1.l"
+#line 150 "trab_1.l"
 
 
-#line 749 "lex.yy.c"
+#line 753 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -830,121 +834,107 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 148 "trab_1.l"
+#line 152 "trab_1.l"
 { BEGIN(COMENTARIO_BLOCO); coluna += 2; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 149 "trab_1.l"
+#line 153 "trab_1.l"
 { BEGIN(INITIAL); coluna += 2; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 150 "trab_1.l"
+#line 154 "trab_1.l"
 { linha++; coluna = 1; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 151 "trab_1.l"
+#line 155 "trab_1.l"
 { coluna++; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 153 "trab_1.l"
+#line 157 "trab_1.l"
 { }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 155 "trab_1.l"
-{
-    adicionar_token(yytext, TK_RESERVADA, "TK_RESERVADA");
-    if (eh_palavra_tipo(yytext)) {
-        strncpy(aguardando_tipo, yytext, sizeof(aguardando_tipo) - 1);
-        aguardando_tipo[sizeof(aguardando_tipo) - 1] = '\0';
-    } else {
-        aguardando_tipo[0] = '\0';
-    }
-    coluna += yyleng;
-}
+#line 159 "trab_1.l"
+{ adicionar_token(yytext, TK_RESERVADA, "TK_RESERVADA"); coluna += yyleng; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 165 "trab_1.l"
-{
-    adicionar_token(yytext, TK_IDENTIFICADOR, "TK_IDENTIFICADOR");
-    tabela_simbolos_inserir(yytext, aguardando_tipo[0] ? aguardando_tipo : NULL, linha);
-    aguardando_tipo[0] = '\0';
-    coluna += yyleng;
-}
+#line 160 "trab_1.l"
+{ adicionar_token(yytext, TK_IDENTIFICADOR, "TK_IDENTIFICADOR"); coluna += yyleng; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 171 "trab_1.l"
+#line 161 "trab_1.l"
 { adicionar_token(yytext, TK_FLOAT, "TK_FLOAT"); coluna += yyleng; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 172 "trab_1.l"
+#line 162 "trab_1.l"
 { adicionar_token(yytext, TK_INTEIRO, "TK_INTEIRO"); coluna += yyleng; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 173 "trab_1.l"
+#line 163 "trab_1.l"
 { adicionar_token(yytext, TK_STRING, "TK_STRING"); coluna += yyleng; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 174 "trab_1.l"
+#line 164 "trab_1.l"
 { adicionar_token(yytext, TK_CHAR, "TK_CHAR"); coluna += yyleng; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 175 "trab_1.l"
+#line 165 "trab_1.l"
 { adicionar_token(yytext, TK_OP_ARITMETICO, "TK_OP_ARITMETICO"); coluna += yyleng; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 176 "trab_1.l"
+#line 166 "trab_1.l"
 { adicionar_token(yytext, TK_OP_RELACIONAL, "TK_OP_RELACIONAL"); coluna += yyleng; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 177 "trab_1.l"
+#line 167 "trab_1.l"
 { adicionar_token(yytext, TK_OP_LOGICO, "TK_OP_LOGICO"); coluna += yyleng; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 178 "trab_1.l"
+#line 168 "trab_1.l"
 { adicionar_token(yytext, TK_OP_ATRIBUICAO, "TK_OP_ATRIBUICAO"); coluna += yyleng; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 179 "trab_1.l"
+#line 169 "trab_1.l"
 { adicionar_token(yytext, TK_OP_BITWISE, "TK_OP_BITWISE"); coluna += yyleng; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 180 "trab_1.l"
+#line 170 "trab_1.l"
 { adicionar_token(yytext, TK_PARENTESES, "TK_PARENTESES"); coluna += yyleng; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 181 "trab_1.l"
+#line 171 "trab_1.l"
 { adicionar_token(yytext, TK_CHAVES, "TK_CHAVES"); coluna += yyleng; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 182 "trab_1.l"
+#line 172 "trab_1.l"
 { adicionar_token(yytext, TK_COLCHETES, "TK_COLCHETES"); coluna += yyleng; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 183 "trab_1.l"
+#line 173 "trab_1.l"
 { adicionar_token(yytext, TK_PONTUACAO, "TK_PONTUACAO"); coluna += yyleng; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 185 "trab_1.l"
+#line 175 "trab_1.l"
 {
     registrar_erro_lexico(yytext, "Identificador malformado");
     coluna += yyleng;
@@ -952,7 +942,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 190 "trab_1.l"
+#line 180 "trab_1.l"
 {
     yytext[yyleng-1] = '\0';
     registrar_erro_lexico(yytext, "String nao fechada");
@@ -961,7 +951,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 196 "trab_1.l"
+#line 186 "trab_1.l"
 {
     registrar_erro_lexico(yytext, "Float sem casas decimais");
     coluna += yyleng;
@@ -969,17 +959,17 @@ YY_RULE_SETUP
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 201 "trab_1.l"
+#line 191 "trab_1.l"
 { coluna += yyleng; }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 203 "trab_1.l"
+#line 193 "trab_1.l"
 { linha++; coluna = 1; }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 205 "trab_1.l"
+#line 195 "trab_1.l"
 {
     registrar_erro_lexico(yytext, "Caractere invalido");
     coluna += yyleng;
@@ -987,10 +977,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 210 "trab_1.l"
+#line 200 "trab_1.l"
 ECHO;
 	YY_BREAK
-#line 994 "lex.yy.c"
+#line 984 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(COMENTARIO_BLOCO):
 	yyterminate();
@@ -1877,7 +1867,7 @@ int main()
 	return 0;
 	}
 #endif
-#line 210 "trab_1.l"
+#line 200 "trab_1.l"
 
 
 int yywrap(){
@@ -1890,6 +1880,7 @@ int main() {
     char nome_arvore[120];
     int quantidade_erros_sintaticos = 0;
     int erros_lexicos;
+    int erros_semanticos = 0;
     NoAST *raiz;
 
     printf("-----------------------------------------\n");
@@ -1904,6 +1895,7 @@ int main() {
     yyin = file;
 
     tabela_simbolos_iniciar();
+    semantica_iniciar();
 
     sprintf(nome_saida, "saida_%s", nome_arquivo);
     arquivo_saida = fopen(nome_saida, "w");
@@ -1914,16 +1906,19 @@ int main() {
     fprintf(arquivo_saida, "=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================\n");
     imprimir_tabela1(arquivo_saida);
 
-    fprintf(arquivo_saida, "\n=================== TABELA 2: TABELA DE SIMBOLOS ===================\n");
-    tabela_simbolos_imprimir(arquivo_saida);
-
     fprintf(arquivo_saida, "\n=================== TABELA 3: ERROS LEXICOS ===================\n");
     imprimir_tabela3(arquivo_saida);
     erros_lexicos = contar_erros_lexicos();
 
-    printf("Processando analise sintatica...\n");
+    /* O analisador sintatico tambem dispara as acoes semanticas: e durante esta
+     * passagem que a tabela de simbolos e construida e os tipos sao conferidos. */
+    printf("Processando analise sintatica e semantica...\n");
     parser_iniciar(vetor_tokens, n_vetor_tokens);
     raiz = parser_executar(&quantidade_erros_sintaticos);
+    erros_semanticos = semantica_quantidade_erros();
+
+    fprintf(arquivo_saida, "\n=================== TABELA 2: TABELA DE SIMBOLOS ===================\n");
+    tabela_simbolos_imprimir(arquivo_saida);
 
     fprintf(arquivo_saida, "\n=================== ANALISE SINTATICA ===================\n");
     if (quantidade_erros_sintaticos == 0) {
@@ -1933,7 +1928,15 @@ int main() {
         parser_imprimir_erros(arquivo_saida);
     }
 
-    if (erros_lexicos == 0 && quantidade_erros_sintaticos == 0) {
+    fprintf(arquivo_saida, "\n=================== ANALISE SEMANTICA ===================\n");
+    if (erros_semanticos == 0) {
+        fprintf(arquivo_saida, "Nenhum erro semantico encontrado.\n");
+    } else {
+        fprintf(arquivo_saida, "Foram encontrados %d erro(s) semantico(s):\n", erros_semanticos);
+        semantica_imprimir_erros(arquivo_saida);
+    }
+
+    if (erros_lexicos == 0 && quantidade_erros_sintaticos == 0 && erros_semanticos == 0) {
         sprintf(nome_arvore, "arvores_%s", nome_arquivo);
         FILE *arquivo_arvore = fopen(nome_arvore, "w");
         if (arquivo_arvore) {
@@ -1948,6 +1951,16 @@ int main() {
     arvore_liberar(raiz);
     fclose(file);
     if (arquivo_saida) fclose(arquivo_saida);
+
+    /* Exibicao dos erros na tela: tipo do erro (lexico/semantico) e linha */
+    printf("\n--------- RESUMO DA ANALISE ---------\n");
+    printf("Erros lexicos....: %d\n", erros_lexicos);
+    listar_erros_lexicos(stdout);
+    printf("Erros sintaticos.: %d\n", quantidade_erros_sintaticos);
+    parser_imprimir_erros(stdout);
+    printf("Erros semanticos.: %d\n", erros_semanticos);
+    semantica_imprimir_erros(stdout);
+    printf("-------------------------------------\n");
 
     printf("CONCLUIDO!\n");
     printf("Verifique o arquivo: %s\n", nome_saida);

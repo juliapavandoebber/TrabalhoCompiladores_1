@@ -7,6 +7,7 @@
 #include "tabela_simbolos.h"
 #include "arvore.h"
 #include "parser.h"
+#include "semantica.h"
 
 #define MAX_TOKENS 8192
 
@@ -23,22 +24,13 @@ TokenNode *fim = NULL;
 ErroLexNode *inicio_erro = NULL;
 ErroLexNode *fim_erro = NULL;
 
-/* Vetor de tokens validos, consumido pelo analisador sintatico (parser.c). */
+/* Vetor de tokens validos, consumido pelo analisador sintatico (parser.c).
+ * A tabela de simbolos nao e mais preenchida durante a varredura lexica: so o
+ * analisador sintatico sabe se um identificador esta em posicao de declaracao ou
+ * de uso, entao quem insere e quem consulta a tabela sao as acoes semanticas
+ * associadas as regras gramaticais (parser.c). */
 Token vetor_tokens[MAX_TOKENS];
 int n_vetor_tokens = 0;
-
-/* Guarda o tipo (int, float, ...) lido mais recentemente, para associar o
- * tipo declarado ao identificador que vem logo em seguida na tabela de simbolos. */
-char aguardando_tipo[20] = "";
-
-int eh_palavra_tipo(const char *lex) {
-    static const char *tipos[] = {"int", "float", "double", "long", "bool", "char", "string", "void", NULL};
-    int i;
-    for (i = 0; tipos[i] != NULL; i++) {
-        if (strcmp(lex, tipos[i]) == 0) return 1;
-    }
-    return 0;
-}
 
 void adicionar_token(const char* lexema, TipoToken tipo, const char* classe) {
     TokenNode *novo = (TokenNode*) malloc(sizeof(TokenNode));
@@ -117,6 +109,18 @@ void imprimir_tabela3(FILE *saida) {
     }
 }
 
+/* Lista os erros lexicos em uma linha cada, informando tipo e posicao do erro
+ * (formato usado na exibicao em tela). */
+void listar_erros_lexicos(FILE *saida) {
+    ErroLexNode *atual = inicio_erro;
+    if (!saida) return;
+    while (atual != NULL) {
+        fprintf(saida, "Erro lexico [%s] (L:%d, C:%d): '%s'\n",
+                atual->motivo, atual->linha, atual->coluna, atual->lexema);
+        atual = atual->prox;
+    }
+}
+
 int contar_erros_lexicos(void) {
     int n = 0;
     ErroLexNode *atual = inicio_erro;
@@ -136,7 +140,7 @@ INTEIRO         ("+"|"-")?{DIGITO}+
 FLOAT           {INTEIRO}*"."{DIGITO}+
 STRING          \"[^\n\"]*\"
 CHAR            \'({LETRA}|{DIGITO})\'
-OPERADORARIT    ("+"|"-"|"\\"|":"|"x"|"."|"*"|"++"|"--")
+OPERADORARIT    ("+"|"-"|"*"|"/"|"\\"|":"|"x"|"."|"++"|"--")
 OPERADORREL     ("=="|"!="|">"|"<"|">="|"<=")
 OPERADORLOG     ("&&"|"||"|"!")
 OPERADORATRIB   ("+="|"-="|"*="|"/="|"=")
@@ -152,22 +156,8 @@ SEPARADORES     (","|"."|";"|":")
 
 "//".* { }
 
-{RESERVADA}     {
-    adicionar_token(yytext, TK_RESERVADA, "TK_RESERVADA");
-    if (eh_palavra_tipo(yytext)) {
-        strncpy(aguardando_tipo, yytext, sizeof(aguardando_tipo) - 1);
-        aguardando_tipo[sizeof(aguardando_tipo) - 1] = '\0';
-    } else {
-        aguardando_tipo[0] = '\0';
-    }
-    coluna += yyleng;
-}
-{IDENTIFICADOR} {
-    adicionar_token(yytext, TK_IDENTIFICADOR, "TK_IDENTIFICADOR");
-    tabela_simbolos_inserir(yytext, aguardando_tipo[0] ? aguardando_tipo : NULL, linha);
-    aguardando_tipo[0] = '\0';
-    coluna += yyleng;
-}
+{RESERVADA}     { adicionar_token(yytext, TK_RESERVADA, "TK_RESERVADA"); coluna += yyleng; }
+{IDENTIFICADOR} { adicionar_token(yytext, TK_IDENTIFICADOR, "TK_IDENTIFICADOR"); coluna += yyleng; }
 {FLOAT}         { adicionar_token(yytext, TK_FLOAT, "TK_FLOAT"); coluna += yyleng; }
 {INTEIRO}       { adicionar_token(yytext, TK_INTEIRO, "TK_INTEIRO"); coluna += yyleng; }
 {STRING}        { adicionar_token(yytext, TK_STRING, "TK_STRING"); coluna += yyleng; }
@@ -219,6 +209,7 @@ int main() {
     char nome_arvore[120];
     int quantidade_erros_sintaticos = 0;
     int erros_lexicos;
+    int erros_semanticos = 0;
     NoAST *raiz;
 
     printf("-----------------------------------------\n");
@@ -233,6 +224,7 @@ int main() {
     yyin = file;
 
     tabela_simbolos_iniciar();
+    semantica_iniciar();
 
     sprintf(nome_saida, "saida_%s", nome_arquivo);
     arquivo_saida = fopen(nome_saida, "w");
@@ -243,16 +235,19 @@ int main() {
     fprintf(arquivo_saida, "=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================\n");
     imprimir_tabela1(arquivo_saida);
 
-    fprintf(arquivo_saida, "\n=================== TABELA 2: TABELA DE SIMBOLOS ===================\n");
-    tabela_simbolos_imprimir(arquivo_saida);
-
     fprintf(arquivo_saida, "\n=================== TABELA 3: ERROS LEXICOS ===================\n");
     imprimir_tabela3(arquivo_saida);
     erros_lexicos = contar_erros_lexicos();
 
-    printf("Processando analise sintatica...\n");
+    /* O analisador sintatico tambem dispara as acoes semanticas: e durante esta
+     * passagem que a tabela de simbolos e construida e os tipos sao conferidos. */
+    printf("Processando analise sintatica e semantica...\n");
     parser_iniciar(vetor_tokens, n_vetor_tokens);
     raiz = parser_executar(&quantidade_erros_sintaticos);
+    erros_semanticos = semantica_quantidade_erros();
+
+    fprintf(arquivo_saida, "\n=================== TABELA 2: TABELA DE SIMBOLOS ===================\n");
+    tabela_simbolos_imprimir(arquivo_saida);
 
     fprintf(arquivo_saida, "\n=================== ANALISE SINTATICA ===================\n");
     if (quantidade_erros_sintaticos == 0) {
@@ -262,7 +257,15 @@ int main() {
         parser_imprimir_erros(arquivo_saida);
     }
 
-    if (erros_lexicos == 0 && quantidade_erros_sintaticos == 0) {
+    fprintf(arquivo_saida, "\n=================== ANALISE SEMANTICA ===================\n");
+    if (erros_semanticos == 0) {
+        fprintf(arquivo_saida, "Nenhum erro semantico encontrado.\n");
+    } else {
+        fprintf(arquivo_saida, "Foram encontrados %d erro(s) semantico(s):\n", erros_semanticos);
+        semantica_imprimir_erros(arquivo_saida);
+    }
+
+    if (erros_lexicos == 0 && quantidade_erros_sintaticos == 0 && erros_semanticos == 0) {
         sprintf(nome_arvore, "arvores_%s", nome_arquivo);
         FILE *arquivo_arvore = fopen(nome_arvore, "w");
         if (arquivo_arvore) {
@@ -277,6 +280,16 @@ int main() {
     arvore_liberar(raiz);
     fclose(file);
     if (arquivo_saida) fclose(arquivo_saida);
+
+    /* Exibicao dos erros na tela: tipo do erro (lexico/semantico) e linha */
+    printf("\n--------- RESUMO DA ANALISE ---------\n");
+    printf("Erros lexicos....: %d\n", erros_lexicos);
+    listar_erros_lexicos(stdout);
+    printf("Erros sintaticos.: %d\n", quantidade_erros_sintaticos);
+    parser_imprimir_erros(stdout);
+    printf("Erros semanticos.: %d\n", erros_semanticos);
+    semantica_imprimir_erros(stdout);
+    printf("-------------------------------------\n");
 
     printf("CONCLUIDO!\n");
     printf("Verifique o arquivo: %s\n", nome_saida);

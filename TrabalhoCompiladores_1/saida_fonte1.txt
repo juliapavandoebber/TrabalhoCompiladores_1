@@ -1,6 +1,50 @@
 =================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================
 Lexema                    | Token               
 --------------------------+----------------------
+import                    | TK_RESERVADA        
+biblioteca                | TK_IDENTIFICADOR    
+;                         | TK_PONTUACAO        
+int                       | TK_RESERVADA        
+soma                      | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+int                       | TK_RESERVADA        
+a                         | TK_IDENTIFICADOR    
+,                         | TK_PONTUACAO        
+int                       | TK_RESERVADA        
+b                         | TK_IDENTIFICADOR    
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+return                    | TK_RESERVADA        
+a                         | TK_IDENTIFICADOR    
++                         | TK_OP_ARITMETICO    
+b                         | TK_IDENTIFICADOR    
+;                         | TK_PONTUACAO        
+}                         | TK_CHAVES           
+float                     | TK_RESERVADA        
+media                     | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+float                     | TK_RESERVADA        
+nota1                     | TK_IDENTIFICADOR    
+,                         | TK_PONTUACAO        
+float                     | TK_RESERVADA        
+nota2                     | TK_IDENTIFICADOR    
+)                         | TK_PARENTESES       
+{                         | TK_CHAVES           
+float                     | TK_RESERVADA        
+resultado                 | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+(                         | TK_PARENTESES       
+nota1                     | TK_IDENTIFICADOR    
++                         | TK_OP_ARITMETICO    
+nota2                     | TK_IDENTIFICADOR    
+)                         | TK_PARENTESES       
+/                         | TK_OP_ARITMETICO    
+2.0                       | TK_FLOAT            
+;                         | TK_PONTUACAO        
+return                    | TK_RESERVADA        
+resultado                 | TK_IDENTIFICADOR    
+;                         | TK_PONTUACAO        
+}                         | TK_CHAVES           
 int                       | TK_RESERVADA        
 main                      | TK_IDENTIFICADOR    
 (                         | TK_PARENTESES       
@@ -11,10 +55,20 @@ contador                  | TK_IDENTIFICADOR
 =                         | TK_OP_ATRIBUICAO    
 0                         | TK_INTEIRO          
 ;                         | TK_PONTUACAO        
+int                       | TK_RESERVADA        
+total                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+0                         | TK_INTEIRO          
+;                         | TK_PONTUACAO        
 float                     | TK_RESERVADA        
 valor                     | TK_IDENTIFICADOR    
 =                         | TK_OP_ATRIBUICAO    
 3.14                      | TK_FLOAT            
+;                         | TK_PONTUACAO        
+float                     | TK_RESERVADA        
+media_final               | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+0.0                       | TK_FLOAT            
 ;                         | TK_PONTUACAO        
 while                     | TK_RESERVADA        
 (                         | TK_PARENTESES       
@@ -23,36 +77,78 @@ contador                  | TK_IDENTIFICADOR
 10                        | TK_INTEIRO          
 )                         | TK_PARENTESES       
 {                         | TK_CHAVES           
+total                     | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+soma                      | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+total                     | TK_IDENTIFICADOR    
+,                         | TK_PONTUACAO        
+contador                  | TK_IDENTIFICADOR    
+)                         | TK_PARENTESES       
+;                         | TK_PONTUACAO        
 contador                  | TK_IDENTIFICADOR    
 ++                        | TK_OP_ARITMETICO    
 ;                         | TK_PONTUACAO        
 }                         | TK_CHAVES           
+media_final               | TK_IDENTIFICADOR    
+=                         | TK_OP_ATRIBUICAO    
+media                     | TK_IDENTIFICADOR    
+(                         | TK_PARENTESES       
+valor                     | TK_IDENTIFICADOR    
+,                         | TK_PONTUACAO        
+9.5                       | TK_FLOAT            
+)                         | TK_PARENTESES       
+;                         | TK_PONTUACAO        
+write                     | TK_RESERVADA        
+(                         | TK_PARENTESES       
+media_final               | TK_IDENTIFICADOR    
+)                         | TK_PARENTESES       
+;                         | TK_PONTUACAO        
 if                        | TK_RESERVADA        
 (                         | TK_PARENTESES       
 valor                     | TK_IDENTIFICADOR    
 !=                        | TK_OP_RELACIONAL    
 0.0                       | TK_FLOAT            
+&&                        | TK_OP_LOGICO        
+total                     | TK_IDENTIFICADOR    
+>                         | TK_OP_RELACIONAL    
+0                         | TK_INTEIRO          
 )                         | TK_PARENTESES       
 {                         | TK_CHAVES           
 return                    | TK_RESERVADA        
 1                         | TK_INTEIRO          
 ;                         | TK_PONTUACAO        
 }                         | TK_CHAVES           
+return                    | TK_RESERVADA        
+0                         | TK_INTEIRO          
+;                         | TK_PONTUACAO        
 }                         | TK_CHAVES           
-
-=================== TABELA 2: TABELA DE SIMBOLOS ===================
-Nome                 | Tipo         | 1a Linha | Ocorrencias 
----------------------+--------------+----------+-------------
-main                 | int          | 1        | 1           
-contador             | int          | 2        | 3           
-valor                | float        | 3        | 2           
 
 =================== TABELA 3: ERROS LEXICOS ===================
 Lexema               | Motivo                       | Linha  | Coluna
 ---------------------+------------------------------+--------+--------
 (nenhum erro lexico encontrado)
 
+=================== TABELA 2: TABELA DE SIMBOLOS ===================
+Nome               | Categoria  | Tipo       | Linha    | Ocorrencias | Parametros            
+-------------------+------------+------------+----------+-------------+-----------------------
+soma               | funcao     | int        | 4        | 2           | int, int              
+a                  | variavel   | int        | 4        | 2           | -                     
+b                  | variavel   | int        | 4        | 2           | -                     
+media              | funcao     | float      | 8        | 2           | float, float          
+nota1              | variavel   | float      | 8        | 2           | -                     
+nota2              | variavel   | float      | 8        | 2           | -                     
+resultado          | variavel   | float      | 9        | 2           | -                     
+main               | funcao     | int        | 13       | 1           | (sem parametros)      
+contador           | variavel   | int        | 14       | 4           | -                     
+total              | variavel   | int        | 15       | 4           | -                     
+valor              | variavel   | float      | 16       | 3           | -                     
+media_final        | variavel   | float      | 17       | 3           | -                     
+
 =================== ANALISE SINTATICA ===================
 Nenhum erro sintatico encontrado.
+
+=================== ANALISE SEMANTICA ===================
+Nenhum erro semantico encontrado.
 
 Arvore sintatica gravada em: arvores_fonte1.txt

@@ -9,7 +9,7 @@ void tabela_simbolos_iniciar(void) {
 }
 
 /* Procura um identificador ja existente na tabela; retorna o indice ou -1 */
-static int buscar(const char *nome) {
+static int buscar_indice(const char *nome) {
     int i;
     for (i = 0; i < n_simbolos; i++) {
         if (strcmp(tabela[i].nome, nome) == 0) {
@@ -19,25 +19,53 @@ static int buscar(const char *nome) {
     return -1;
 }
 
-void tabela_simbolos_inserir(const char *nome, const char *tipo, int linha) {
-    int i = buscar(nome);
+Simbolo* tabela_simbolos_buscar(const char *nome) {
+    int i = buscar_indice(nome);
+    return (i == -1) ? NULL : &tabela[i];
+}
 
-    if (i == -1) {
-        if (n_simbolos >= MAX_SIMBOLOS) return;
-        i = n_simbolos++;
-        strncpy(tabela[i].nome, nome, sizeof(tabela[i].nome) - 1);
-        tabela[i].nome[sizeof(tabela[i].nome) - 1] = '\0';
-        strcpy(tabela[i].tipo, tipo ? tipo : "indefinido");
-        tabela[i].linha_decl = linha;
-        tabela[i].ocorrencias = 0;
-    }
+/* Preenche os campos comuns a variaveis e funcoes e devolve o novo registro */
+static Simbolo* inserir(const char *nome, const char *tipo, CategoriaSimbolo categoria, int linha) {
+    Simbolo *s;
 
-    if (tipo != NULL) {
-        strncpy(tabela[i].tipo, tipo, sizeof(tabela[i].tipo) - 1);
-        tabela[i].tipo[sizeof(tabela[i].tipo) - 1] = '\0';
-    }
+    if (n_simbolos >= MAX_SIMBOLOS) return NULL;
 
-    tabela[i].ocorrencias++;
+    s = &tabela[n_simbolos++];
+    strncpy(s->nome, nome, sizeof(s->nome) - 1);
+    s->nome[sizeof(s->nome) - 1] = '\0';
+    strncpy(s->tipo, (tipo && tipo[0]) ? tipo : "indefinido", sizeof(s->tipo) - 1);
+    s->tipo[sizeof(s->tipo) - 1] = '\0';
+    s->categoria = categoria;
+    s->linha_decl = linha;
+    s->ocorrencias = 1;   /* a propria declaracao ja conta como uma ocorrencia */
+    s->n_parametros = 0;
+    return s;
+}
+
+int tabela_simbolos_declarar_variavel(const char *nome, const char *tipo, int linha) {
+    if (buscar_indice(nome) != -1) return 0;
+    return inserir(nome, tipo, CAT_VARIAVEL, linha) != NULL;
+}
+
+int tabela_simbolos_declarar_funcao(const char *nome, const char *tipo_retorno, int linha) {
+    if (buscar_indice(nome) != -1) return 0;
+    return inserir(nome, tipo_retorno, CAT_FUNCAO, linha) != NULL;
+}
+
+void tabela_simbolos_add_parametro(const char *nome_funcao, const char *tipo_param) {
+    Simbolo *s = tabela_simbolos_buscar(nome_funcao);
+
+    if (!s || s->categoria != CAT_FUNCAO) return;
+    if (s->n_parametros >= MAX_PARAMETROS) return;
+
+    strncpy(s->tipos_parametros[s->n_parametros], tipo_param, sizeof(s->tipos_parametros[0]) - 1);
+    s->tipos_parametros[s->n_parametros][sizeof(s->tipos_parametros[0]) - 1] = '\0';
+    s->n_parametros++;
+}
+
+void tabela_simbolos_registrar_uso(const char *nome) {
+    Simbolo *s = tabela_simbolos_buscar(nome);
+    if (s) s->ocorrencias++;
 }
 
 int tabela_simbolos_quantidade(void) {
@@ -45,15 +73,36 @@ int tabela_simbolos_quantidade(void) {
 }
 
 void tabela_simbolos_imprimir(FILE *saida) {
-    int i;
+    int i, j;
     if (!saida) return;
 
-    fprintf(saida, "%-20s | %-12s | %-8s | %-12s\n", "Nome", "Tipo", "1a Linha", "Ocorrencias");
-    fprintf(saida, "---------------------+--------------+----------+-------------\n");
+    fprintf(saida, "%-18s | %-10s | %-10s | %-8s | %-11s | %-22s\n",
+            "Nome", "Categoria", "Tipo", "Linha", "Ocorrencias", "Parametros");
+    fprintf(saida, "-------------------+------------+------------+----------+-------------+-----------------------\n");
 
     for (i = 0; i < n_simbolos; i++) {
-        fprintf(saida, "%-20s | %-12s | %-8d | %-12d\n",
-                tabela[i].nome, tabela[i].tipo, tabela[i].linha_decl, tabela[i].ocorrencias);
+        char params[120];
+
+        strcpy(params, "-");
+        if (tabela[i].categoria == CAT_FUNCAO) {
+            if (tabela[i].n_parametros == 0) {
+                strcpy(params, "(sem parametros)");
+            } else {
+                params[0] = '\0';
+                for (j = 0; j < tabela[i].n_parametros; j++) {
+                    if (j > 0) strcat(params, ", ");
+                    strcat(params, tabela[i].tipos_parametros[j]);
+                }
+            }
+        }
+
+        fprintf(saida, "%-18s | %-10s | %-10s | %-8d | %-11d | %-22s\n",
+                tabela[i].nome,
+                tabela[i].categoria == CAT_FUNCAO ? "funcao" : "variavel",
+                tabela[i].tipo,
+                tabela[i].linha_decl,
+                tabela[i].ocorrencias,
+                params);
     }
 
     if (n_simbolos == 0) {
