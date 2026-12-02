@@ -1,165 +1,84 @@
 PROGRAMA
-├── DECLARACAO_BIBLIOTECA
-│   ├── import
-│   ├── biblioteca
-│   └── ;
-├── DECLARACAO_FUNCAO
-│   ├── int  {tipo: int}
-│   ├── soma
-│   ├── (
-│   ├── LISTA_PARAMETROS
-│   │   ├── PARAMETRO
-│   │   │   ├── int  {tipo: int}
-│   │   │   └── a
-│   │   ├── ,
-│   │   └── PARAMETRO
-│   │       ├── int  {tipo: int}
-│   │       └── b
-│   ├── )
-│   └── BLOCO
-│       ├── {
-│       ├── COMANDO_RETORNO  {tipo: int}
-│       │   ├── return
-│       │   ├── EXPRESSAO_ARITMETICA  {tipo: int}
-│       │   │   ├── a  {tipo: int}
-│       │   │   ├── +
-│       │   │   └── b  {tipo: int}
-│       │   └── ;
-│       └── }
-├── DECLARACAO_FUNCAO
-│   ├── float  {tipo: float}
-│   ├── media
-│   ├── (
-│   ├── LISTA_PARAMETROS
-│   │   ├── PARAMETRO
-│   │   │   ├── float  {tipo: float}
-│   │   │   └── nota1
-│   │   ├── ,
-│   │   └── PARAMETRO
-│   │       ├── float  {tipo: float}
-│   │       └── nota2
-│   ├── )
-│   └── BLOCO
-│       ├── {
-│       ├── DECLARACAO_VARIAVEL  {tipo: float}
-│       │   ├── float  {tipo: float}
-│       │   ├── resultado
-│       │   ├── =
-│       │   ├── TERMO  {tipo: float}
-│       │   │   ├── FATOR_PARENTESES  {tipo: float}
-│       │   │   │   ├── (
-│       │   │   │   ├── EXPRESSAO_ARITMETICA  {tipo: float}
-│       │   │   │   │   ├── nota1  {tipo: float}
-│       │   │   │   │   ├── +
-│       │   │   │   │   └── nota2  {tipo: float}
-│       │   │   │   └── )
-│       │   │   ├── /
-│       │   │   └── 2.0  {tipo: float}
-│       │   └── ;
-│       ├── COMANDO_RETORNO  {tipo: float}
-│       │   ├── return
-│       │   ├── resultado  {tipo: float}
-│       │   └── ;
-│       └── }
-└── DECLARACAO_FUNCAO
-    ├── int  {tipo: int}
-    ├── main
-    ├── (
-    ├── )
-    └── BLOCO
-        ├── {
-        ├── DECLARACAO_VARIAVEL  {tipo: int}
-        │   ├── int  {tipo: int}
-        │   ├── contador
-        │   ├── =
-        │   ├── 0  {tipo: int}
-        │   └── ;
-        ├── DECLARACAO_VARIAVEL  {tipo: int}
-        │   ├── int  {tipo: int}
-        │   ├── total
-        │   ├── =
-        │   ├── 0  {tipo: int}
-        │   └── ;
-        ├── DECLARACAO_VARIAVEL  {tipo: float}
-        │   ├── float  {tipo: float}
-        │   ├── valor
-        │   ├── =
-        │   ├── 3.14  {tipo: float}
-        │   └── ;
-        ├── DECLARACAO_VARIAVEL  {tipo: float}
-        │   ├── float  {tipo: float}
-        │   ├── media_final
-        │   ├── =
-        │   ├── 0.0  {tipo: float}
-        │   └── ;
-        ├── LACO_WHILE
-        │   ├── while
-        │   ├── (
-        │   ├── EXPRESSAO_RELACIONAL  {tipo: bool}
-        │   │   ├── contador  {tipo: int}
-        │   │   ├── <=
-        │   │   └── 10  {tipo: int}
-        │   ├── )
-        │   └── BLOCO
-        │       ├── {
-        │       ├── ATRIBUICAO  {tipo: int}
-        │       │   ├── total
-        │       │   ├── =
-        │       │   ├── CHAMADA_FUNCAO  {tipo: int}
-        │       │   │   ├── soma
-        │       │   │   ├── (
-        │       │   │   ├── LISTA_ARGUMENTOS
-        │       │   │   │   ├── total  {tipo: int}
-        │       │   │   │   ├── ,
-        │       │   │   │   └── contador  {tipo: int}
-        │       │   │   └── )
-        │       │   └── ;
-        │       ├── COMANDO_INCREMENTO  {tipo: int}
-        │       │   ├── contador
-        │       │   ├── ++
-        │       │   └── ;
-        │       └── }
-        ├── ATRIBUICAO  {tipo: float}
-        │   ├── media_final
-        │   ├── =
-        │   ├── CHAMADA_FUNCAO  {tipo: float}
-        │   │   ├── media
-        │   │   ├── (
-        │   │   ├── LISTA_ARGUMENTOS
-        │   │   │   ├── valor  {tipo: float}
-        │   │   │   ├── ,
-        │   │   │   └── 9.5  {tipo: float}
-        │   │   └── )
-        │   └── ;
-        ├── COMANDO_ESCRITA  {tipo: float}
-        │   ├── write
-        │   ├── (
-        │   ├── media_final  {tipo: float}
-        │   ├── )
-        │   └── ;
-        ├── CONDICIONAL
-        │   ├── if
-        │   ├── (
-        │   ├── EXPRESSAO_LOGICA  {tipo: bool}
-        │   │   ├── EXPRESSAO_RELACIONAL  {tipo: bool}
-        │   │   │   ├── valor  {tipo: float}
-        │   │   │   ├── !=
-        │   │   │   └── 0.0  {tipo: float}
-        │   │   ├── &&
-        │   │   └── EXPRESSAO_RELACIONAL  {tipo: bool}
-        │   │       ├── total  {tipo: int}
-        │   │       ├── >
-        │   │       └── 0  {tipo: int}
-        │   ├── )
-        │   └── BLOCO
-        │       ├── {
-        │       ├── COMANDO_RETORNO  {tipo: int}
-        │       │   ├── return
-        │       │   ├── 1  {tipo: int}
-        │       │   └── ;
-        │       └── }
-        ├── COMANDO_RETORNO  {tipo: int}
-        │   ├── return
-        │   ├── 0  {tipo: int}
-        │   └── ;
-        └── }
+|-- IMPORTS
+|   \-- DECLARACAO_BIBLIOTECA
+|       \-- biblioteca
+\-- FUNCOES
+    |-- DECLARACAO_FUNCAO (soma)  {tipo: int}
+    |   |-- int  {tipo: int}
+    |   |-- LISTA_PARAMETROS
+    |   |   |-- PARAMETRO (a)  {tipo: int}
+    |   |   |   \-- int  {tipo: int}
+    |   |   \-- PARAMETRO (b)  {tipo: int}
+    |   |       \-- int  {tipo: int}
+    |   \-- BLOCO
+    |       \-- COMANDO_RETORNO  {tipo: int}
+    |           \-- OPERACAO_ARITMETICA (+)  {tipo: int}
+    |               |-- a  {tipo: int}
+    |               \-- b  {tipo: int}
+    |-- DECLARACAO_FUNCAO (media)  {tipo: float}
+    |   |-- float  {tipo: float}
+    |   |-- LISTA_PARAMETROS
+    |   |   |-- PARAMETRO (nota1)  {tipo: float}
+    |   |   |   \-- float  {tipo: float}
+    |   |   \-- PARAMETRO (nota2)  {tipo: float}
+    |   |       \-- float  {tipo: float}
+    |   \-- BLOCO
+    |       |-- DECLARACAO_VARIAVEL (resultado)  {tipo: float}
+    |       |   |-- float  {tipo: float}
+    |       |   \-- OPERACAO_ARITMETICA (/)  {tipo: float}
+    |       |       |-- OPERACAO_ARITMETICA (+)  {tipo: float}
+    |       |       |   |-- nota1  {tipo: float}
+    |       |       |   \-- nota2  {tipo: float}
+    |       |       \-- 2.0  {tipo: float}
+    |       \-- COMANDO_RETORNO  {tipo: float}
+    |           \-- resultado  {tipo: float}
+    \-- DECLARACAO_FUNCAO (main)  {tipo: int}
+        |-- int  {tipo: int}
+        |-- LISTA_PARAMETROS
+        \-- BLOCO
+            |-- DECLARACAO_VARIAVEL (contador)  {tipo: int}
+            |   |-- int  {tipo: int}
+            |   \-- 0  {tipo: int}
+            |-- DECLARACAO_VARIAVEL (total)  {tipo: int}
+            |   |-- int  {tipo: int}
+            |   \-- 0  {tipo: int}
+            |-- DECLARACAO_VARIAVEL (valor)  {tipo: float}
+            |   |-- float  {tipo: float}
+            |   \-- 3.14  {tipo: float}
+            |-- DECLARACAO_VARIAVEL (media_final)  {tipo: float}
+            |   |-- float  {tipo: float}
+            |   \-- 0.0  {tipo: float}
+            |-- LACO_WHILE
+            |   |-- OPERACAO_RELACIONAL (<=)  {tipo: bool}
+            |   |   |-- contador  {tipo: int}
+            |   |   \-- 10  {tipo: int}
+            |   \-- BLOCO
+            |       |-- ATRIBUICAO (=)  {tipo: int}
+            |       |   |-- total
+            |       |   \-- CHAMADA_FUNCAO (soma)  {tipo: int}
+            |       |       \-- LISTA_ARGUMENTOS
+            |       |           |-- total  {tipo: int}
+            |       |           \-- contador  {tipo: int}
+            |       \-- INCREMENTO (++)  {tipo: int}
+            |           \-- contador
+            |-- ATRIBUICAO (=)  {tipo: float}
+            |   |-- media_final
+            |   \-- CHAMADA_FUNCAO (media)  {tipo: float}
+            |       \-- LISTA_ARGUMENTOS
+            |           |-- valor  {tipo: float}
+            |           \-- 9.5  {tipo: float}
+            |-- COMANDO_ESCRITA  {tipo: float}
+            |   \-- media_final  {tipo: float}
+            |-- CONDICIONAL_IF
+            |   |-- OPERACAO_LOGICA (&&)  {tipo: bool}
+            |   |   |-- OPERACAO_RELACIONAL (!=)  {tipo: bool}
+            |   |   |   |-- valor  {tipo: float}
+            |   |   |   \-- 0.0  {tipo: float}
+            |   |   \-- OPERACAO_RELACIONAL (>)  {tipo: bool}
+            |   |       |-- total  {tipo: int}
+            |   |       \-- 0  {tipo: int}
+            |   \-- BLOCO
+            |       \-- COMANDO_RETORNO  {tipo: int}
+            |           \-- 1  {tipo: int}
+            \-- COMANDO_RETORNO  {tipo: int}
+                \-- 0  {tipo: int}

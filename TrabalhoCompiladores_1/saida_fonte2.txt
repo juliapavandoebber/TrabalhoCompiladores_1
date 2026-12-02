@@ -1,102 +1,193 @@
-=================== TABELA 1: PALAVRAS RESERVADAS, IDENTIFICADORES, LITERAIS, OPERADORES E PONTUACAO ===================
-Lexema                    | Token               
---------------------------+----------------------
-int                       | TK_RESERVADA        
-main                      | TK_IDENTIFICADOR    
-(                         | TK_PARENTESES       
-)                         | TK_PARENTESES       
-{                         | TK_CHAVES           
-int                       | TK_RESERVADA        
-valor                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-10                        | TK_INTEIRO          
-;                         | TK_PONTUACAO        
-valor                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-20                        | TK_INTEIRO          
-;                         | TK_PONTUACAO        
-string                    | TK_RESERVADA        
-texto                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-int                       | TK_RESERVADA        
-=                         | TK_OP_ATRIBUICAO    
-5                         | TK_INTEIRO          
-;                         | TK_PONTUACAO        
-int                       | TK_RESERVADA        
-valor                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-99                        | TK_INTEIRO          
-;                         | TK_PONTUACAO        
-resultado                 | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-valor                     | TK_IDENTIFICADOR    
-+                         | TK_OP_ARITMETICO    
-texto                     | TK_IDENTIFICADOR    
-;                         | TK_PONTUACAO        
-soma                      | TK_IDENTIFICADOR    
-(                         | TK_PARENTESES       
-valor                     | TK_IDENTIFICADOR    
-,                         | TK_PONTUACAO        
-10                        | TK_INTEIRO          
-)                         | TK_PARENTESES       
-;                         | TK_PONTUACAO        
-if                        | TK_RESERVADA        
-(                         | TK_PARENTESES       
-valor                     | TK_IDENTIFICADOR    
->                         | TK_OP_RELACIONAL    
-5                         | TK_INTEIRO          
-{                         | TK_CHAVES           
-valor                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-50                        | TK_INTEIRO          
-;                         | TK_PONTUACAO        
-}                         | TK_CHAVES           
-while                     | TK_RESERVADA        
-valor                     | TK_IDENTIFICADOR    
-<                         | TK_OP_RELACIONAL    
-100                       | TK_INTEIRO          
-)                         | TK_PARENTESES       
-{                         | TK_CHAVES           
-valor                     | TK_IDENTIFICADOR    
-=                         | TK_OP_ATRIBUICAO    
-valor                     | TK_IDENTIFICADOR    
-+                         | TK_OP_ARITMETICO    
-1                         | TK_INTEIRO          
-}                         | TK_CHAVES           
-return                    | TK_RESERVADA        
-}                         | TK_CHAVES           
+=========== TABELA 1: TOKENS RECONHECIDOS ===========
+Lexema                    | Token                | Linha  | Coluna
+--------------------------+----------------------+--------+--------
+int                       | TK_RESERVADA         | 4      | 1     
+dobro                     | TK_IDENTIFICADOR     | 4      | 5     
+(                         | TK_PARENTESES        | 4      | 10    
+int                       | TK_RESERVADA         | 4      | 11    
+n                         | TK_IDENTIFICADOR     | 4      | 15    
+)                         | TK_PARENTESES        | 4      | 16    
+{                         | TK_CHAVES            | 4      | 18    
+return                    | TK_RESERVADA         | 5      | 5     
+n                         | TK_IDENTIFICADOR     | 5      | 12    
+*                         | TK_OP_ARITMETICO     | 5      | 14    
+2                         | TK_INTEIRO           | 5      | 16    
+;                         | TK_PONTUACAO         | 5      | 17    
+}                         | TK_CHAVES            | 6      | 1     
+float                     | TK_RESERVADA         | 9      | 1     
+semRetorno                | TK_IDENTIFICADOR     | 9      | 7     
+(                         | TK_PARENTESES        | 9      | 17    
+int                       | TK_RESERVADA         | 9      | 18    
+a                         | TK_IDENTIFICADOR     | 9      | 22    
+,                         | TK_PONTUACAO         | 9      | 23    
+int                       | TK_RESERVADA         | 9      | 25    
+b                         | TK_IDENTIFICADOR     | 9      | 29    
+)                         | TK_PARENTESES        | 9      | 30    
+{                         | TK_CHAVES            | 9      | 32    
+int                       | TK_RESERVADA         | 10     | 5     
+parcial                   | TK_IDENTIFICADOR     | 10     | 9     
+=                         | TK_OP_ATRIBUICAO     | 10     | 17    
+a                         | TK_IDENTIFICADOR     | 10     | 19    
++                         | TK_OP_ARITMETICO     | 10     | 21    
+b                         | TK_IDENTIFICADOR     | 10     | 23    
+;                         | TK_PONTUACAO         | 10     | 24    
+}                         | TK_CHAVES            | 11     | 1     
+int                       | TK_RESERVADA         | 13     | 1     
+main                      | TK_IDENTIFICADOR     | 13     | 5     
+(                         | TK_PARENTESES        | 13     | 9     
+)                         | TK_PARENTESES        | 13     | 10    
+{                         | TK_CHAVES            | 13     | 12    
+int                       | TK_RESERVADA         | 14     | 5     
+valor                     | TK_IDENTIFICADOR     | 14     | 9     
+=                         | TK_OP_ATRIBUICAO     | 14     | 15    
+10                        | TK_INTEIRO           | 14     | 17    
+;                         | TK_PONTUACAO         | 14     | 19    
+float                     | TK_RESERVADA         | 15     | 5     
+taxa                      | TK_IDENTIFICADOR     | 15     | 11    
+;                         | TK_PONTUACAO         | 15     | 15    
+string                    | TK_RESERVADA         | 16     | 5     
+nome                      | TK_IDENTIFICADOR     | 16     | 12    
+=                         | TK_OP_ATRIBUICAO     | 16     | 17    
+"ana"                     | TK_STRING            | 16     | 19    
+;                         | TK_PONTUACAO         | 16     | 24    
+int                       | TK_RESERVADA         | 19     | 5     
+valor                     | TK_IDENTIFICADOR     | 19     | 9     
+=                         | TK_OP_ATRIBUICAO     | 19     | 15    
+99                        | TK_INTEIRO           | 19     | 17    
+;                         | TK_PONTUACAO         | 19     | 19    
+resultado                 | TK_IDENTIFICADOR     | 20     | 5     
+=                         | TK_OP_ATRIBUICAO     | 20     | 15    
+valor                     | TK_IDENTIFICADOR     | 20     | 17    
++                         | TK_OP_ARITMETICO     | 20     | 23    
+1                         | TK_INTEIRO           | 20     | 25    
+;                         | TK_PONTUACAO         | 20     | 26    
+write                     | TK_RESERVADA         | 21     | 5     
+(                         | TK_PARENTESES        | 21     | 10    
+taxa                      | TK_IDENTIFICADOR     | 21     | 11    
+)                         | TK_PARENTESES        | 21     | 15    
+;                         | TK_PONTUACAO         | 21     | 16    
+valor                     | TK_IDENTIFICADOR     | 22     | 5     
+=                         | TK_OP_ATRIBUICAO     | 22     | 11    
+nome                      | TK_IDENTIFICADOR     | 22     | 13    
+;                         | TK_PONTUACAO         | 22     | 17    
+valor                     | TK_IDENTIFICADOR     | 23     | 5     
+=                         | TK_OP_ATRIBUICAO     | 23     | 11    
+valor                     | TK_IDENTIFICADOR     | 23     | 13    
+/                         | TK_OP_ARITMETICO     | 23     | 19    
+0                         | TK_INTEIRO           | 23     | 21    
+;                         | TK_PONTUACAO         | 23     | 22    
+valor                     | TK_IDENTIFICADOR     | 24     | 5     
+=                         | TK_OP_ATRIBUICAO     | 24     | 11    
+dobro                     | TK_IDENTIFICADOR     | 24     | 13    
+(                         | TK_PARENTESES        | 24     | 18    
+valor                     | TK_IDENTIFICADOR     | 24     | 19    
+,                         | TK_PONTUACAO         | 24     | 24    
+3                         | TK_INTEIRO           | 24     | 26    
+)                         | TK_PARENTESES        | 24     | 27    
+;                         | TK_PONTUACAO         | 24     | 28    
+valor                     | TK_IDENTIFICADOR     | 25     | 5     
+=                         | TK_OP_ATRIBUICAO     | 25     | 11    
+dobro                     | TK_IDENTIFICADOR     | 25     | 13    
+(                         | TK_PARENTESES        | 25     | 18    
+nome                      | TK_IDENTIFICADOR     | 25     | 19    
+)                         | TK_PARENTESES        | 25     | 23    
+;                         | TK_PONTUACAO         | 25     | 24    
+somar                     | TK_IDENTIFICADOR     | 26     | 5     
+(                         | TK_PARENTESES        | 26     | 10    
+valor                     | TK_IDENTIFICADOR     | 26     | 11    
+,                         | TK_PONTUACAO         | 26     | 16    
+2                         | TK_INTEIRO           | 26     | 18    
+)                         | TK_PARENTESES        | 26     | 19    
+;                         | TK_PONTUACAO         | 26     | 20    
+break                     | TK_RESERVADA         | 27     | 5     
+;                         | TK_PONTUACAO         | 27     | 10    
+valor                     | TK_IDENTIFICADOR     | 30     | 5     
+=                         | TK_OP_ATRIBUICAO     | 30     | 11    
+10                        | TK_INTEIRO           | 30     | 13    
+2                         | TK_INTEIRO           | 30     | 18    
+;                         | TK_PONTUACAO         | 30     | 19    
+int                       | TK_RESERVADA         | 31     | 5     
+=                         | TK_OP_ATRIBUICAO     | 31     | 21    
+5                         | TK_INTEIRO           | 31     | 23    
+;                         | TK_PONTUACAO         | 31     | 24    
+string                    | TK_RESERVADA         | 32     | 5     
+texto                     | TK_IDENTIFICADOR     | 32     | 12    
+=                         | TK_OP_ATRIBUICAO     | 32     | 18    
+valor                     | TK_IDENTIFICADOR     | 33     | 5     
+=                         | TK_OP_ATRIBUICAO     | 33     | 11    
+1                         | TK_INTEIRO           | 33     | 13    
+;                         | TK_PONTUACAO         | 33     | 14    
+valor                     | TK_IDENTIFICADOR     | 36     | 5     
+=                         | TK_OP_ATRIBUICAO     | 36     | 11    
+valor                     | TK_IDENTIFICADOR     | 36     | 13    
++                         | TK_OP_ARITMETICO     | 36     | 19    
+;                         | TK_PONTUACAO         | 36     | 21    
+while                     | TK_RESERVADA         | 38     | 5     
+(                         | TK_PARENTESES        | 38     | 11    
+valor                     | TK_IDENTIFICADOR     | 38     | 12    
+<                         | TK_OP_RELACIONAL     | 38     | 18    
+100                       | TK_INTEIRO           | 38     | 20    
+)                         | TK_PARENTESES        | 38     | 23    
+{                         | TK_CHAVES            | 38     | 25    
+valor                     | TK_IDENTIFICADOR     | 39     | 9     
+=                         | TK_OP_ATRIBUICAO     | 39     | 15    
+valor                     | TK_IDENTIFICADOR     | 39     | 17    
++                         | TK_OP_ARITMETICO     | 39     | 23    
+1                         | TK_INTEIRO           | 39     | 25    
+}                         | TK_CHAVES            | 40     | 5     
+return                    | TK_RESERVADA         | 42     | 5     
+}                         | TK_CHAVES            | 43     | 1     
 
-=================== TABELA 3: ERROS LEXICOS ===================
+=========== TABELA 3: ERROS LEXICOS ===========
 Lexema               | Motivo                       | Linha  | Coluna
 ---------------------+------------------------------+--------+--------
-@                    | Caractere invalido           | 4      | 5     
-"Oi ;                | String nao fechada           | 6      | 20    
-123variavel          | Identificador malformado     | 8      | 9     
+@                    | Caractere invalido           | 30     | 16    
+123contador          | Identificador malformado     | 31     | 9     
+"Oi ;                | String nao fechada           | 32     | 20    
 
-=================== TABELA 2: TABELA DE SIMBOLOS ===================
-Nome               | Categoria  | Tipo       | Linha    | Ocorrencias | Parametros            
--------------------+------------+------------+----------+-------------+-----------------------
-main               | funcao     | int        | 1        | 1           | (sem parametros)      
-valor              | variavel   | int        | 2        | 9           | -                     
-texto              | variavel   | string     | 6        | 2           | -                     
+=========== TABELA 2: TABELA DE SIMBOLOS ===========
+Nome             | Categoria  | Tipo       | Escopo     | Linha | Inic. | Ocorrencias | Parametros          
+-----------------+------------+------------+------------+-------+-------+-------------+---------------------
+dobro            | funcao     | int        | global     | 4     | -     | 2           | int                 
+n                | parametro  | int        | dobro      | 4     | sim   | 1           | -                   
+semRetorno       | funcao     | float      | global     | 9     | -     | 0           | int, int            
+a                | parametro  | int        | semRetorno | 9     | sim   | 1           | -                   
+b                | parametro  | int        | semRetorno | 9     | sim   | 1           | -                   
+parcial          | variavel   | int        | semRetorno | 10    | sim   | 0           | -                   
+main             | funcao     | int        | global     | 13    | -     | 0           | (vazio)             
+valor            | variavel   | int        | main       | 14    | sim   | 14          | -                   
+taxa             | variavel   | float      | main       | 15    | nao   | 1           | -                   
+nome             | variavel   | string     | main       | 16    | sim   | 2           | -                   
 
-=================== ANALISE SINTATICA ===================
-Foram encontrados 9 erro(s) sintatico(s):
-Erro sintatico (L:8, C:5): esperado um valor (identificador, numero, string, char ou '('), encontrado 'int'
-Erro sintatico (L:8, C:21): esperado ';', encontrado '='
-Erro sintatico (L:8, C:21): esperado um comando (declaracao, atribuicao, if, while, for, do, read, write ou return), encontrado '='
-Erro sintatico (L:16, C:19): esperado ')', encontrado '{'
-Erro sintatico (L:20, C:11): esperado '(', encontrado 'valor'
-Erro sintatico (L:22, C:5): esperado ';', encontrado '}'
-Erro sintatico (L:25, C:1): esperado um valor (identificador, numero, string, char ou '('), encontrado '}'
-Erro sintatico (L:25, C:1): esperado ';', encontrado 'fim do arquivo'
-Erro sintatico (L:25, C:1): esperado '}', encontrado 'fim do arquivo'
+=========== ANALISE SINTATICA ===========
+Foram encontrados 4 erro(s) sintatico(s):
+Erro sintatico (L:30): encontrado literal inteiro, esperado ';'
+Erro sintatico (L:33): encontrado '='
+Erro sintatico (L:36): encontrado ';'
+Erro sintatico (L:40): encontrado '}', esperado ';'
 
-=================== ANALISE SEMANTICA ===================
-Foram encontrados 4 erro(s) semantico(s):
-Erro semantico [Redeclaracao de variavel] (L:10): 'valor' ja foi declarado na linha 2
-Erro semantico [Variavel nao declarada] (L:12): identificador 'resultado' usado sem declaracao previa
-Erro semantico [Tipo incompativel em operacao aritmetica] (L:12): operador '+' nao se aplica aos tipos 'int' e 'string'
-Erro semantico [Funcao nao declarada] (L:14): funcao 'soma' nao foi declarada
+=========== ANALISE SEMANTICA ===========
+Foram encontrados 11 erro(s) semantico(s):
+Erro semantico [Funcao sem retorno] (L:9): funcao 'semRetorno' e do tipo 'float' mas nao possui comando return
+Erro semantico [Redeclaracao de variavel] (L:19): 'valor' ja foi declarado na linha 14
+Erro semantico [Variavel nao declarada] (L:20): identificador 'resultado' usado sem declaracao previa
+Erro semantico [Variavel nao inicializada] (L:21): 'taxa' e lido antes de receber um valor
+Erro semantico [Tipo incompativel em atribuicao] (L:22): nao e possivel atribuir valor do tipo 'string' a 'valor', do tipo 'int'
+Erro semantico [Divisao por zero] (L:23): o divisor da expressao e a constante zero
+Erro semantico [Numero de argumentos incompativel] (L:24): funcao 'dobro' espera 1 argumento(s), mas recebeu 2
+Erro semantico [Tipo de argumento incompativel] (L:25): argumento 1 de 'dobro' espera tipo 'int', mas recebeu 'string'
+Erro semantico [Funcao nao declarada] (L:26): funcao 'somar' nao foi declarada
+Erro semantico [Comando break fora de laco] (L:27): 'break' so pode aparecer dentro de while, for ou do-while
+Erro semantico [Funcao sem retorno] (L:13): funcao 'main' e do tipo 'int' mas nao possui comando return
+
+2 aviso(s) semantico(s):
+Aviso semantico [Identificador declarado e nao utilizado] (L:9): 'semRetorno' foi declarado no escopo 'global' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:10): 'parcial' foi declarado no escopo 'semRetorno' e nunca e usado
+
+=========== RESUMO ===========
+Erros lexicos....: 3
+Erros sintaticos.: 4
+Erros semanticos.: 11
+Avisos...........: 2
 
 Arvore sintatica nao gerada (o codigo-fonte contem erros).

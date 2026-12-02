@@ -15,69 +15,117 @@ O software simula as três primeiras fases de um compilador para a linguagem fic
 
 | Trabalho | Fase entregue | Produto principal |
 |---|---|---|
-| 1 | Análise léxica | Scanner em Flex com 15 classes de token e detecção de erros léxicos |
-| 2 | Análise sintática | Parser descendente recursivo (30 regras), árvore de análise e recuperação de erros |
+| 1 | Análise léxica | Scanner em Lex/Flex com 15 classes de token e detecção de erros léxicos |
+| 2 | Análise sintática | Reconhecimento da gramática da linguagem, árvore e recuperação de erros |
 | 3 | Análise semântica | Gramática de atributos, tabela de símbolos com atributos e verificação de tipos |
 
 Ao ser executado, o programa pede o nome do arquivo-fonte, processa as três fases e
 grava um relatório completo em `saida_<fonte>.txt`, além de exibir na tela um resumo
 com **o tipo de cada erro e a linha em que ele ocorreu**. Quando o código-fonte não
-possui nenhum erro (léxico, sintático ou semântico), a árvore de análise sintática
-anotada com os atributos semânticos é gravada em `arvores_<fonte>.txt`.
+possui nenhum erro (léxico, sintático ou semântico), a árvore sintática anotada com os
+atributos semânticos é gravada em `arvores_<fonte>.txt`.
+
+> **Mudança central do Trabalho 3:** o analisador sintático, que no Trabalho 2 era um
+> parser descendente recursivo escrito à mão, foi **reimplementado com o yacc (bison)**.
+> A gramática passou a ser declarativa e a análise semântica passou a ser expressa
+> diretamente como **ações semânticas anexadas às produções**, que é a forma canônica
+> de escrever uma gramática de atributos (Aho et al., 2008, cap. 5). A seção 3.6
+> detalha todas as consequências dessa troca.
 
 ### 1.1 Arquitetura e fluxo de execução
 
 ```
-arquivo-fonte
-      │
-      ▼
- ┌─────────────────┐
- │ ANÁLISE LÉXICA  │  yylex()  (trab_1.l)
- └─────────────────┘
-      │  ├──► TokenNode*  (lista) ─────────────► Tabela 1 (tokens válidos)
-      │  ├──► ErroLexNode* (lista) ────────────► Tabela 3 (erros léxicos)
-      │  └──► vetor_tokens[] (array)
-      │                 │
-      ▼                 ▼
- ┌──────────────────────────────────────────┐
- │ ANÁLISE SINTÁTICA + SEMÂNTICA (1 passo)  │  parser_executar()  (parser.c)
- │  • regras gramaticais  r_*()             │
- │  • ações semânticas embutidas            │  (semantica.c, tabela_simbolos.c)
- └──────────────────────────────────────────┘
-      │  ├──► NoAST* (árvore anotada com o atributo "tipo")
-      │  ├──► Tabela de Símbolos ───────────► Tabela 2
-      │  ├──► lista de erros sintáticos ────► seção ANÁLISE SINTÁTICA
-      │  └──► lista de erros semânticos ────► seção ANÁLISE SEMÂNTICA
-      ▼
- saida_<fonte>.txt   +   arvores_<fonte>.txt (apenas se não houver erros)
+                       arquivo-fonte
+                             │
+          ┌──────────────────┴───────────────────┐
+          │ 1ª PASSAGEM: varredura léxica        │   lexico_varrer_arquivo()
+          │ yylex() em laço, sem o parser        │   (trab_1.l)
+          └──────────────────┬───────────────────┘
+                             ├──► TokenNode*   ──────► Tabela 1 (tokens válidos)
+                             └──► ErroLexNode* ──────► Tabela 3 (erros léxicos)
+                             │
+                 rewind() + yyrestart()
+                             │
+          ┌──────────────────┴───────────────────┐
+          │ 2ª PASSAGEM: yyparse()               │   sintatico_executar()
+          │  • gramática LALR(1)  (trab_1.y)     │   (trab_1.y)
+          │  • ações semânticas nas produções    │   (semantica.c, tabela_simbolos.c)
+          │  • yylex() devolve um token por vez  │
+          └──────────────────┬───────────────────┘
+                             ├──► NoAST*  ───────────► árvore anotada com os atributos
+                             ├──► Tabela de Símbolos ─► Tabela 2
+                             ├──► erros sintáticos ──► seção ANÁLISE SINTÁTICA
+                             └──► erros semânticos ──► seção ANÁLISE SEMÂNTICA
+                             │
+                             ▼
+     saida_<fonte>.txt   +   arvores_<fonte>.txt (apenas se não houver erros)
 ```
 
-As análises sintática e semântica acontecem em **uma única passagem**: cada função de
-regra gramatical executa, logo após reconhecer os símbolos da produção, a *ação
-semântica* correspondente. Esse é o modelo clássico de tradução dirigida pela sintaxe
-descrito por Aho et al. (2008, cap. 5) para gramáticas L-atribuídas, que podem ser
-avaliadas em uma única varredura da esquerda para a direita — exatamente o que um
-parser descendente recursivo faz.
+**Por que duas passagens?** Com o yacc quem comanda a leitura é o `yyparse()`: ele pede
+um token de cada vez ao `yylex()`. Se usássemos uma passagem só, a Tabela 1 e a Tabela 3
+ficariam incompletas sempre que o parser interrompesse a análise antes do fim do
+arquivo. A primeira passagem percorre o fonte inteiro apenas para montar as duas
+tabelas léxicas; a segunda rebobina o arquivo (`rewind` + `yyrestart`) e alimenta o
+parser. A variável `fase_tabelas` controla em qual das duas o scanner está:
+
+```c
+/* trab_1.l */
+static int entregar(ClasseToken classe, int codigo) {
+    strncpy(yylval.tok.lexema, yytext, MAX_LEXEMA - 1);
+    yylval.tok.lexema[MAX_LEXEMA - 1] = '\0';
+    yylval.tok.linha  = linha;
+    yylval.tok.coluna = coluna;
+    linha_token = linha;
+
+    if (fase_tabelas) adicionar_token(yytext, classe);
+    coluna += yyleng;
+    return codigo;
+}
+```
+
+As análises **sintática e semântica**, essas sim, acontecem em uma única passagem: cada
+vez que o yacc reduz uma produção, a ação semântica correspondente é executada. Esse é
+o modelo de tradução dirigida pela sintaxe para gramáticas S-atribuídas e L-atribuídas,
+que podem ser avaliadas em uma só varredura da esquerda para a direita.
 
 ### 1.2 Arquivos do projeto
 
 | Arquivo | Conteúdo |
 |---|---|
-| `trab_1.l` | Especificação Flex (análise léxica) + `main()` que orquestra as fases |
-| `token.h` | Enumeração das 15 classes de token e estruturas das listas/vetor de tokens |
-| `parser.h` / `parser.c` | Analisador sintático descendente recursivo **e** ações semânticas |
-| `semantica.h` / `semantica.c` | Regras de tipos da gramática de atributos e registro dos erros semânticos |
-| `tabela_simbolos.h` / `.c` | Tabela de símbolos com os atributos de cada identificador |
-| `arvore.h` / `arvore.c` | Árvore de análise sintática anotada com o atributo `tipo` |
+| `trab_1.l` | Especificação **Lex/Flex**: expressões regulares, tabelas léxicas e entrega dos tokens ao parser |
+| `trab_1.y` | Especificação **Yacc/Bison**: gramática da linguagem **e** gramática de atributos (ações semânticas) |
+| `main.c` | Programa principal: lê o nome do fonte, orquestra as fases e grava os relatórios |
+| `token.h` | Enumeração das 15 classes de token, `InfoToken` (atributos léxicos) e as listas das tabelas |
+| `lexico.h` | Interface pública do analisador léxico |
+| `sintatico.h` | Interface pública do analisador sintático |
+| `semantica.h` / `semantica.c` | Regras de tipos da gramática de atributos e registro de erros/avisos |
+| `tabela_simbolos.h` / `.c` | Tabela de símbolos com escopos e os atributos de cada identificador |
+| `arvore.h` / `arvore.c` | Árvore sintática anotada com os atributos `tipo`, `eh_constante` e `valor` |
+| `compilar.bat` | Script de compilação (bison → flex → gcc) |
 | `fonte1.txt` | Programa-exemplo **correto** (sem nenhum erro) |
 | `fonte2.txt` | Programa-exemplo **incorreto** (erros léxicos, sintáticos e semânticos) |
+| `trab_1.output` | Relatório do bison: gramática numerada, autômato LALR e **0 conflitos** |
+
+Arquivos gerados automaticamente: `trab_1.tab.c`, `trab_1.tab.h` (bison), `lex.yy.c`
+(flex), `a.exe` (gcc), `saida_*.txt` e `arvores_*.txt` (execução).
 
 ### 1.3 Como compilar e executar
 
 ```sh
-flex trab_1.l
-gcc lex.yy.c parser.c arvore.c tabela_simbolos.c semantica.c -o a.exe
-./a.exe
+bison -d -v trab_1.y     # gera trab_1.tab.c e trab_1.tab.h
+flex trab_1.l            # gera lex.yy.c
+gcc -o a.exe main.c trab_1.tab.c lex.yy.c arvore.c tabela_simbolos.c semantica.c
+a.exe
+```
+
+No Windows basta executar **`compilar.bat`**, que faz os três passos acima. O script
+também contorna uma limitação do bison instalado em `C:\Flex Windows`: ao chamar o
+pré-processador `m4`, o bison passa o caminho dos seus arquivos de apoio **sem aspas**,
+e o espaço em "Flex Windows" quebra a chamada. O script converte o caminho para o
+formato curto 8.3 antes de invocá-lo:
+
+```bat
+for %%I in ("C:\Flex Windows\bison\share\bison") do set "BISON_PKGDATADIR=%%~sI"
 ```
 
 O programa pergunta o nome do arquivo-fonte (`fonte1.txt` ou `fonte2.txt`).
@@ -89,29 +137,46 @@ O programa pergunta o nome do arquivo-fonte (`fonte1.txt` ou `fonte2.txt`).
 ### 2.1 Classes de token
 
 O analisador léxico reconhece **15 classes de token** (`token.h`), produzidas pelas
-expressões regulares da seção de definições de `trab_1.l`:
+expressões regulares da seção de definições de `trab_1.l`. A classe é usada na
+impressão da Tabela 1; ao parser o scanner entrega o **código de token declarado no
+yacc**.
 
-| # | Classe | Expressão regular / lexemas |
-|---|---|---|
-| 1 | `TK_RESERVADA` | `while`, `for`, `if`, `else`, `do`, `int`, `void`, `float`, `double`, `long`, `than`, `bool`, `char`, `string`, `return`, `break`, `struct`, `type`, `static`, `const`, `def`, `import`, `try`, `catch`, `throw`, `read`, `write` |
-| 2 | `TK_IDENTIFICADOR` | `{LETRA}({LETRA}\|{DIGITO}\|"_")*` |
-| 3 | `TK_INTEIRO` | `("+"\|"-")?{DIGITO}+` |
-| 4 | `TK_FLOAT` | `{INTEIRO}*"."{DIGITO}+` |
-| 5 | `TK_STRING` | `\"[^\n\"]*\"` |
-| 6 | `TK_CHAR` | `\'({LETRA}\|{DIGITO})\'` |
-| 7 | `TK_OP_ARITMETICO` | `+` `-` `*` `/` `\` `:` `x` `.` `++` `--` |
-| 8 | `TK_OP_RELACIONAL` | `==` `!=` `>` `<` `>=` `<=` |
-| 9 | `TK_OP_LOGICO` | `&&` `\|\|` `!` |
-| 10 | `TK_OP_ATRIBUICAO` | `=` `+=` `-=` `*=` `/=` |
-| 11 | `TK_OP_BITWISE` | `&` `\|` `^` `~` `<<` `>>` |
-| 12 | `TK_PARENTESES` | `(` `)` |
-| 13 | `TK_CHAVES` | `{` `}` |
-| 14 | `TK_COLCHETES` | `[` `]` |
-| 15 | `TK_PONTUACAO` | `,` `.` `;` `:` |
+| # | Classe (Tabela 1) | Expressão regular / lexemas | Token entregue ao yacc |
+|---|---|---|---|
+| 1 | `TK_RESERVADA` | `while`, `for`, `if`, `else`, `do`, `int`, `void`, `float`, `double`, `long`, `than`, `bool`, `char`, `string`, `return`, `break`, `struct`, `type`, `static`, `const`, `def`, `import`, `try`, `catch`, `throw`, `read`, `write` | `TK_IF`, `TK_INT`, … (um por palavra) |
+| 2 | `TK_IDENTIFICADOR` | `{LETRA}({LETRA}\|{DIGITO}\|"_")*` | `TK_ID` |
+| 3 | `TK_INTEIRO` | `{DIGITO}+` | `TK_LIT_INT` |
+| 4 | `TK_FLOAT` | `{DIGITO}+"."{DIGITO}+` | `TK_LIT_FLOAT` |
+| 5 | `TK_STRING` | `\"[^\n\"]*\"` | `TK_LIT_STRING` |
+| 6 | `TK_CHAR` | `\'({LETRA}\|{DIGITO})\'` | `TK_LIT_CHAR` |
+| 7 | `TK_OP_ARITMETICO` | `+` `-` `*` `/` `++` `--` | `'+'` `'-'` `'*'` `'/'` `TK_INCR` `TK_DECR` |
+| 8 | `TK_OP_RELACIONAL` | `==` `!=` `>` `<` `>=` `<=` | `TK_IGUAL` `TK_DIFERENTE` `'>'` `'<'` `TK_MAIOR_IGUAL` `TK_MENOR_IGUAL` |
+| 9 | `TK_OP_LOGICO` | `&&` `\|\|` `!` | `TK_E` `TK_OU` `'!'` |
+| 10 | `TK_OP_ATRIBUICAO` | `=` `+=` `-=` `*=` `/=` | `'='` `TK_ATRIB_SOMA` … |
+| 11 | `TK_OP_BITWISE` | `&` `\|` `^` `~` `<<` `>>` | `'&'` `'\|'` `'^'` `'~'` `TK_SHL` `TK_SHR` |
+| 12 | `TK_PARENTESES` | `(` `)` | `'('` `')'` |
+| 13 | `TK_CHAVES` | `{` `}` | `'{'` `'}'` |
+| 14 | `TK_COLCHETES` | `[` `]` | `'['` `']'` |
+| 15 | `TK_PONTUACAO` | `,` `.` `;` `:` | `','` `'.'` `';'` `':'` |
 
 Comentários de linha (`// ...`) e de bloco (`/* ... */`, implementado com o estado
-exclusivo `%x COMENTARIO_BLOCO`) são descartados pelo scanner, contando corretamente
-as quebras de linha internas, e por isso não chegam ao analisador sintático.
+exclusivo `%x COMENTARIO_BLOCO`) são descartados pelo scanner, contando corretamente as
+quebras de linha internas, e por isso não chegam ao analisador sintático.
+
+A tradução de palavra reservada para token é feita por uma única função, o que mantém a
+seção de regras enxuta:
+
+```c
+/* trab_1.l — traduz a palavra reservada para o token correspondente da gramatica */
+static int codigo_reservada(const char *lexema) {
+    if (strcmp(lexema, "int")    == 0) return TK_INT;
+    if (strcmp(lexema, "float")  == 0) return TK_FLOAT;
+    /* ... */
+    if (strcmp(lexema, "def")    == 0) return TK_DEF;
+    /* reservadas previstas na linguagem mas ainda sem construcao propria */
+    return TK_RESERVADA_LIVRE;
+}
+```
 
 ### 2.2 Erros léxicos tratados
 
@@ -119,12 +184,15 @@ as quebras de linha internas, e por isso não chegam ao analisador sintático.
 |---|---|
 | Caractere inválido | `.` (regra final, captura qualquer símbolo fora do alfabeto) |
 | String não fechada | `\"[^\"\n]*\n` |
-| Identificador malformado (começa com dígito) | `{DIGITO}+({LETRA}\|"_")+({LETRA}\|{DIGITO}\|"_")*` |
+| Identificador malformado (começa com dígito) | `{DIGITO}+({LETRA}\|"_")({LETRA}\|{DIGITO}\|"_")*` |
 | Float sem casas decimais | `{DIGITO}+"."` |
+| Comentário de bloco não fechado | `<COMENTARIO_BLOCO><<EOF>>` |
 
 Cada erro é registrado por `registrar_erro_lexico()` em uma lista encadeada própria
 (`ErroLexNode`), **separada** da lista de tokens válidos, e impressa na Tabela 3 com
-lexema, motivo, linha e coluna.
+lexema, motivo, linha e coluna. As regras de erro **não executam `return`**: o scanner
+simplesmente continua a varredura, de modo que um erro léxico não interrompe a análise
+nem impede que os tokens seguintes cheguem ao parser.
 
 ### 2.3 Alterações feitas na etapa léxica
 
@@ -133,198 +201,324 @@ lexema, motivo, linha e coluna.
 - Criação da 15ª classe `TK_OP_BITWISE` (`&`, `|`, `^`, `~`, `<<`, `>>`).
 - Novas palavras reservadas `read` e `write` para os comandos de entrada e saída.
 - Suporte a comentários de bloco `/* ... */`.
-- Separação dos erros léxicos em uma lista/tabela própria (antes eles eram misturados
-  aos tokens válidos na mesma tabela).
+- Separação dos erros léxicos em uma lista/tabela própria.
 
 **No Trabalho 3:**
 
-- **Correção do operador de divisão**: o padrão `OPERADORARIT` não incluía `/`, de
-  modo que toda divisão era classificada como "caractere inválido", embora a gramática
-  do Trabalho 2 já previsse a regra `termo ::= fator { ("*"|"/") fator }`. O padrão
-  passou a ser `("+"|"-"|"*"|"/"|"\\"|":"|"x"|"."|"++"|"--")`. A precedência de maior
-  casamento do Flex garante que `//` (comentário), `/*` (comentário de bloco) e `/=`
-  (atribuição composta) continuem vencendo o `/` isolado.
-- **A tabela de símbolos deixou de ser preenchida pelo scanner.** Antes, a regra
-  `{IDENTIFICADOR}` chamava `tabela_simbolos_inserir()` e o tipo era "adivinhado"
-  olhando a palavra reservada imediatamente anterior. Esse heurístico não consegue
-  distinguir uma **declaração** de um **uso** — distinção indispensável para detectar
-  variável não declarada e redeclaração. Agora o scanner apenas reconhece o token, e
-  quem insere/consulta a tabela são as ações semânticas das regras gramaticais
-  (seção 4).
+1. **O scanner passou a devolver tokens ao parser.** Antes ele guardava todos os tokens
+   em um vetor (`vetor_tokens[]`) que o parser escrito à mão consumia depois. Com o
+   yacc, cada regra termina em `return entregar(...)`, e o vetor foi eliminado.
+
+2. **Os atributos léxicos passam pelo `yylval`.** O lexema, a linha e a coluna de cada
+   token são copiados para `yylval.tok` (tipo `InfoToken`), que é exatamente o canal
+   pelo qual as ações semânticas do yacc recebem os atributos do terminal.
+
+3. **O sinal foi removido dos literais numéricos.** O padrão antigo era
+   `INTEIRO ("+"|"-")?{DIGITO}+`, o que fazia a expressão `2+3` ser lida como os tokens
+   `2` e `+3` — dois literais seguidos, um erro sintático. Agora `INTEIRO {DIGITO}+` e o
+   sinal é tratado como **operador unário na gramática** (`'-' expressao %prec UNARIO`),
+   que é o lugar correto para ele.
+
+4. **Limpeza da classe de operadores aritméticos.** A classe listava `\`, `:`, `x` e `.`
+   como operadores aritméticos. O `x` em especial é nocivo: confunde-se com um
+   identificador de uma letra. A classe passou a conter apenas `+ - * / ++ --`, e `.` e
+   `:` ficaram só na classe de pontuação.
+
+5. **Varredura em duas passagens**, pelo motivo explicado na seção 1.1.
+
+6. **A tabela de símbolos deixou de ser preenchida pelo scanner** (alteração já iniciada
+   no Trabalho 3 e mantida): só o analisador sintático sabe se um identificador está em
+   posição de declaração ou de uso, distinção indispensável para detectar variável não
+   declarada e redeclaração. Quem insere e consulta a tabela são as ações semânticas de
+   `trab_1.y`.
 
 ---
 
 ## 3. Etapa Sintática
 
-### 3.1 Gramática (EBNF)
+### 3.1 Por que yacc
+
+O Trabalho 2 usava um parser **descendente recursivo (LL(1))** escrito à mão. O
+Trabalho 3 o substitui por um parser **ascendente LALR(1) gerado pelo yacc (bison)** a
+partir do arquivo `trab_1.y`. As vantagens práticas obtidas:
+
+| Aspecto | Parser à mão (Trab. 2) | Yacc (Trab. 3) |
+|---|---|---|
+| Gramática | implícita no código C das funções `r_*` | **declarada explicitamente** em `trab_1.y` |
+| Precedência de operadores | cascata de 6 não-terminais (`expressao_logica` → … → `fator`) | 11 linhas `%left`/`%right` |
+| Recursão à esquerda | proibida (travaria o parser) | **permitida** — é a forma natural no LALR |
+| Ambiguidade | precisa ser evitada manualmente | detectada e **relatada** pelo gerador (`trab_1.output`) |
+| Ações semânticas | chamadas espalhadas no corpo das funções | **anexadas à produção**, como na notação formal da gramática de atributos |
+
+O bison confirma que a gramática está bem formada: **0 conflitos shift/reduce e 0
+reduce/reduce**, 106 produções e 187 estados no autômato LALR (ver `trab_1.output`).
+
+### 3.2 A gramática (EBNF)
 
 Notação: `[ ]` = opcional, `{ }` = zero ou mais repetições, `|` = alternativa.
-São **30 regras**, cada uma implementada por uma função `r_*` em `parser.c`.
 
-| # | Regra | EBNF | Função |
+| # | Regra | EBNF | Não-terminal em `trab_1.y` |
 |---|-------|------|--------|
-| 1 | `programa` | `{ declaracao_biblioteca } { declaracao_funcao }` | `r_programa` |
-| 2 | `declaracao_biblioteca` | `"import" (identificador \| string) ";"` | `r_declaracao_biblioteca` |
-| 3 | `declaracao_funcao` | `["def"] tipo identificador "(" [lista_parametros] ")" bloco` | `r_declaracao_funcao` |
-| 4 | `lista_parametros` | `parametro { "," parametro }` | `r_lista_parametros` |
-| 5 | `parametro` | `tipo identificador` | `r_parametro` |
-| 6 | `bloco` | `"{" { comando } "}"` | `r_bloco` |
-| 7 | `comando` | `bloco \| condicional \| repeticao \| comando_leitura \| comando_escrita \| comando_retorno \| declaracao_variavel \| chamada_funcao ";" \| comando_incremento \| atribuicao` | `r_comando` |
-| 8 | `declaracao_variavel` | `tipo identificador ["=" expressao] ";"` | `r_declaracao_variavel` |
-| 9 | `tipo` | `"int" \| "float" \| "double" \| "long" \| "bool" \| "char" \| "string" \| "void"` | `r_tipo` |
-| 10 | `atribuicao` | `identificador op_atribuicao expressao ";"` | `r_atribuicao` |
-| 11 | `op_atribuicao` | `"=" \| "+=" \| "-=" \| "*=" \| "/="` | (inline em `r_atribuicao`) |
-| 12 | `comando_incremento` | `identificador ("++" \| "--") ";"` | `r_comando_incremento` |
-| 13 | `condicional` | `"if" "(" expressao ")" bloco ["else" bloco]` | `r_condicional` |
-| 14 | `repeticao` | `laco_while \| laco_for \| laco_do_while` | `r_repeticao` |
-| 15 | `laco_while` | `"while" "(" expressao ")" bloco` | `r_laco_while` |
-| 16 | `laco_for` | `"for" "(" (declaracao_variavel \| atribuicao) expressao ";" (incremento \| atribuicao) ")" bloco` | `r_laco_for` |
-| 17 | `laco_do_while` | `"do" bloco "while" "(" expressao ")" ";"` | `r_laco_do_while` |
-| 18 | `comando_leitura` | `"read" "(" identificador ")" ";"` | `r_comando_leitura` |
-| 19 | `comando_escrita` | `"write" "(" expressao ")" ";"` | `r_comando_escrita` |
-| 20 | `comando_retorno` | `"return" [expressao] ";"` | `r_comando_retorno` |
-| 21 | `chamada_funcao` | `identificador "(" [lista_argumentos] ")"` | `r_chamada_funcao` |
-| 22 | `lista_argumentos` | `expressao { "," expressao }` | (inline em `r_chamada_funcao`) |
-| 23 | `expressao` | `expressao_logica` | `r_expressao` |
-| 24 | `expressao_logica` | `expressao_bitwise { ("&&" \| "\|\|") expressao_bitwise }` | `r_expressao_logica` |
-| 25 | `expressao_bitwise` | `expressao_relacional { ("&" \| "\|" \| "^" \| "<<" \| ">>") expressao_relacional }` | `r_expressao_bitwise` |
-| 26 | `expressao_relacional` | `expressao_aritmetica [ ("==" \| "!=" \| ">" \| "<" \| ">=" \| "<=") expressao_aritmetica ]` | `r_expressao_relacional` |
-| 27 | `expressao_aritmetica` | `termo { ("+" \| "-") termo }` | `r_expressao_aritmetica` |
-| 28 | `termo` | `fator { ("*" \| "/") fator }` | `r_termo` |
-| 29 | `fator` | `identificador \| chamada_funcao \| numero \| string \| char \| "(" expressao ")" \| ("!" \| "-" \| "~") fator` | `r_fator` |
-| 30 | `numero` | `inteiro \| float` | (inline em `r_fator`) |
+| 1 | `programa` | `{ declaracao_biblioteca } { declaracao_funcao }` | `programa` |
+| 2 | `declaracao_biblioteca` | `"import" (identificador \| string) ";"` | `declaracao_biblioteca` |
+| 3 | `declaracao_funcao` | `cabecalho_funcao [lista_parametros] ")" bloco` | `declaracao_funcao` |
+| 4 | `cabecalho_funcao` | `["def"] tipo identificador "("` | `cabecalho_funcao` |
+| 5 | `lista_parametros` | `parametro { "," parametro }` | `lista_parametros` |
+| 6 | `parametro` | `tipo identificador` | `parametro` |
+| 7 | `tipo` | `"int" \| "float" \| "double" \| "long" \| "bool" \| "char" \| "string" \| "void"` | `tipo` |
+| 8 | `bloco` | `"{" { comando } "}"` | `bloco`, `lista_comandos` |
+| 9 | `comando` | `declaracao_variavel \| atribuicao \| incremento ";" \| condicional \| repeticao \| comando_leitura \| comando_escrita \| comando_retorno \| chamada_comando \| bloco \| "break" ";" \| ";"` | `comando` |
+| 10 | `declaracao_variavel` | `tipo identificador ["=" expressao] ";"` | `declaracao_variavel` |
+| 11 | `atribuicao` | `atribuicao_simples ";"` | `atribuicao` |
+| 12 | `atribuicao_simples` | `identificador operador_atribuicao expressao` | `atribuicao_simples` |
+| 13 | `operador_atribuicao` | `"=" \| "+=" \| "-=" \| "*=" \| "/="` | `operador_atribuicao` |
+| 14 | `incremento` | `identificador ("++" \| "--")` | `incremento` |
+| 15 | `condicional` | `"if" "(" expressao ")" bloco ["else" (bloco \| condicional)]` | `condicional` |
+| 16 | `repeticao` | `laco_while \| laco_for \| laco_do_while` | `repeticao` |
+| 17 | `laco_while` | `"while" "(" expressao ")" bloco` | `laco_while` |
+| 18 | `laco_for` | `"for" "(" inicializacao_for expressao ";" passo_for ")" bloco` | `laco_for` |
+| 19 | `inicializacao_for` | `declaracao_variavel \| atribuicao` | `inicializacao_for` |
+| 20 | `passo_for` | `incremento \| atribuicao_simples` | `passo_for` |
+| 21 | `laco_do_while` | `"do" bloco "while" "(" expressao ")" ";"` | `laco_do_while` |
+| 22 | `comando_leitura` | `"read" "(" identificador ")" ";"` | `comando_leitura` |
+| 23 | `comando_escrita` | `"write" "(" expressao ")" ";"` | `comando_escrita` |
+| 24 | `comando_retorno` | `"return" [expressao] ";"` | `comando_retorno` |
+| 25 | `chamada_comando` | `chamada_funcao ";"` | `chamada_comando` |
+| 26 | `chamada_funcao` | `identificador "(" [lista_argumentos] ")"` | `chamada_funcao` |
+| 27 | `lista_argumentos` | `expressao { "," expressao }` | `lista_argumentos` |
+| 28 | `expressao` | `expressao op_binario expressao \| ("-" \| "!" \| "~") expressao \| "(" expressao ")" \| chamada_funcao \| identificador \| literal` | `expressao` |
 
-As regras 23–29 formam a cascata de precedência
-`lógico → bitwise → relacional → aritmético → termo → fator`, o que permite escrever
-expressões como `(a + b) * 2 > 10 && (x & 1)` com a associatividade esperada.
+**Mudanças de gramática em relação ao Trabalho 2:**
 
-### 3.2 Funcionamento do analisador sintático
+- `expressao` deixou de ser uma cascata de seis não-terminais e virou **uma única regra
+  recursiva**, com a precedência resolvida pelas diretivas `%left`/`%right` (seção 3.3).
+  As 7 regras antigas (23 a 30) colapsaram na regra 28.
+- `cabecalho_funcao` foi extraído de `declaracao_funcao` para que a função entre na
+  tabela de símbolos **antes** do corpo ser analisado (seção 4.3, R3).
+- `atribuicao_simples` e `incremento` foram separados de `atribuicao` e
+  `comando_incremento` (que incluíam o `;`), para poderem ser reaproveitados dentro do
+  `for` sem duplicação de código — no Trabalho 2 o passo do `for` era código copiado.
+- O `else if` encadeado passou a ser aceito (`"else" condicional`).
+- Foram acrescentados o comando `break` e o comando vazio `;`.
 
-O parser é **descendente recursivo LL(1)** escrito à mão (sem Bison/Yacc), com um
-único ponto de *lookahead* extra para desambiguar, quando o token atual é um
-identificador, entre *atribuição*, *chamada de função* e *incremento*
-(`r_comando`, linhas 332–376 de `parser.c`). Ele consome o vetor `vetor_tokens`
-produzido pelo scanner, isto é, **não depende do Flex**: trocar o analisador léxico
-não exigiria alterar uma linha do parser.
+### 3.3 Precedência e associatividade
 
-### 3.3 Recuperação de erros sintáticos
-
-Erros são reportados no formato
-`Erro sintatico (L:<linha>, C:<coluna>): esperado <X>, encontrado '<Y>'` e tratados em
-**modo pânico** pela função `sincronizar()`: o parser avança até encontrar um `;`
-(que é consumido, encerrando o comando) ou um `}`/fim de arquivo (que **não** é
-consumido, para que o bloco em aberto possa ser fechado). Assim, a análise continua e
-vários erros são relatados em uma única execução, em vez de parar no primeiro.
-
-### 3.4 Árvore de análise sintática
-
-A árvore gerada é uma **árvore de análise concreta**: cada regra aplicada vira um nó
-interno rotulado com o nome da regra e cada terminal consumido vira uma folha com o
-próprio lexema. **Novidade do Trabalho 3:** os nós cujo atributo semântico `tipo` foi
-calculado saem anotados com ele, o que torna a árvore uma evidência direta da
-gramática de atributos em funcionamento:
+Este bloco de `trab_1.y` substitui toda a cascata de regras de expressão do Trabalho 2.
+Os operadores aparecem do **menor para o maior** nível de prioridade:
 
 ```
-├── LACO_WHILE
-│   ├── while
-│   ├── (
-│   ├── EXPRESSAO_RELACIONAL  {tipo: bool}
-│   │   ├── contador  {tipo: int}
-│   │   ├── <=
-│   │   └── 10  {tipo: int}
-│   ├── )
-│   └── BLOCO
-│       ├── {
-│       ├── ATRIBUICAO  {tipo: int}
-│       │   ├── total
-│       │   ├── =
-│       │   ├── CHAMADA_FUNCAO  {tipo: int}
-│       │   │   ├── soma
-│       │   │   ├── (
-│       │   │   ├── LISTA_ARGUMENTOS
-│       │   │   │   ├── total  {tipo: int}
-│       │   │   │   ├── ,
-│       │   │   │   └── contador  {tipo: int}
-│       │   │   └── )
-│       │   └── ;
-│       ├── COMANDO_INCREMENTO  {tipo: int}
-│       │   ├── contador
-│       │   ├── ++
-│       │   └── ;
-│       └── }
+%left  <tok> TK_OU                                  /* ||            */
+%left  <tok> TK_E                                   /* &&            */
+%left  <tok> '|'
+%left  <tok> '^'
+%left  <tok> '&'
+%left  <tok> TK_IGUAL TK_DIFERENTE                  /* ==  !=        */
+%left  <tok> '<' '>' TK_MENOR_IGUAL TK_MAIOR_IGUAL  /* <  >  <=  >=  */
+%left  <tok> TK_SHL TK_SHR                          /* <<  >>        */
+%left  <tok> '+' '-'
+%left  <tok> '*' '/'
+%right UNARIO                                       /* -x  !x  ~x    */
 ```
+
+Com isso, `a + b * 2 > 10 && c` é agrupado como `((a + (b * 2)) > 10) && c` sem que
+nenhuma regra precise ser escrita para isso. O pseudo-token `UNARIO` dá ao menos unário
+prioridade máxima através da marca `%prec`:
+
+```
+| '-' expressao %prec UNARIO
+```
+
+### 3.4 Transporte dos atributos: `%union`
+
+O valor semântico de cada símbolo da gramática é uma união de dois tipos — os atributos
+léxicos de um terminal e o nó de árvore (com os atributos semânticos) de um
+não-terminal:
+
+```c
+%union {
+    InfoToken  tok;   /* atributos lexicos de um terminal */
+    NoAST     *no;    /* raiz da subarvore com os atributos sintetizados */
+}
+```
+
+```c
+%type <no>  programa lista_imports declaracao_biblioteca lista_funcoes
+%type <no>  declaracao_funcao cabecalho_funcao opt_def
+/* ... */
+%type <tok> palavra_tipo operador_atribuicao
+```
+
+### 3.5 Recuperação de erros sintáticos
+
+A recuperação usa o token especial `error` do yacc, em duas produções complementares:
+
+```
+comando
+    /* recuperacao de erro: descarta a entrada ate o proximo ';' */
+    : error ';'            { $$ = no_criar("COMANDO_COM_ERRO", linha_token); }
+    ;
+
+bloco
+    : '{' lista_comandos '}'
+      { $$ = $2; }
+    /* recuperacao: quando o erro nao termina em ';', o bloco e fechado em '}' */
+    | '{' lista_comandos error '}'
+      { $$ = $2; no_add_filho($$, no_criar("COMANDO_COM_ERRO", linha_token)); }
+    ;
+```
+
+Ao detectar um erro, o parser desempilha até um estado em que `error` possa ser
+empilhado e então **descarta tokens até encontrar um `;` ou um `}`** — isto é,
+exatamente o modo pânico do Trabalho 2, agora obtido declarativamente. A combinação das
+duas produções é o que permite que o `fonte2.txt`, com 4 erros sintáticos espalhados,
+seja analisado **até a última linha**, sem que o parser aborte.
+
+O bison ainda suprime mensagens durante os três tokens seguintes a um erro, o que evita
+a enxurrada de mensagens derivadas de um único problema real (no Trabalho 2 um mesmo
+`if` malformado chegava a gerar três mensagens).
+
+As mensagens do bison são traduzidas para o português antes de serem registradas:
+
+```c
+void yyerror(const char *mensagem) {
+    char detalhe[180];
+
+    if (n_erros_sintaticos >= MAX_ERROS_SINTATICOS) return;
+
+    traduzir_mensagem(mensagem, detalhe, sizeof(detalhe));
+    snprintf(erros_sintaticos[n_erros_sintaticos], sizeof(erros_sintaticos[0]),
+             "Erro sintatico (L:%d): %s", linha_token, detalhe);
+    n_erros_sintaticos++;
+}
+```
+
+A diretiva `%error-verbose` faz o bison informar o token encontrado e os esperados; a
+função `traduzir_mensagem()` converte `syntax error, unexpected X, expecting Y` em
+`encontrado X, esperado Y`, e `trocar_fim_de_arquivo()` troca o marcador `$end` por
+"fim do arquivo". Os nomes dos tokens que aparecem nas mensagens vêm dos apelidos
+declarados junto a eles:
+
+```c
+%token <tok> TK_IF     "if"
+%token <tok> TK_ID     "identificador"
+%token TK_MENOR_IGUAL  "<="
+```
+
+Resultado típico:
+
+```
+Erro sintatico (L:40): encontrado '}', esperado ';'
+```
+
+Conforme a especificação, para erros sintáticos **a linha já é suficiente**; a linha
+informada é a do token que o parser estava lendo (`linha_token`, atualizado pelo
+scanner a cada token entregue).
+
+### 3.6 A árvore sintática
+
+A árvore gerada no Trabalho 2 era uma **árvore de análise concreta**: incluía como
+folhas todos os sinais de pontuação (`;`, `(`, `)`, `{`, `}`, `,`). No Trabalho 3 ela
+passou a ser uma **árvore sintática abstrata**: a pontuação é descartada e o operador
+vira parte do rótulo do nó. A árvore ficou cerca de 40 % menor e muito mais legível, e
+continua anotada com os atributos semânticos calculados:
+
+```
+            |-- LACO_WHILE
+            |   |-- OPERACAO_RELACIONAL (<=)  {tipo: bool}
+            |   |   |-- contador  {tipo: int}
+            |   |   \-- 10  {tipo: int}
+            |   \-- BLOCO
+            |       |-- ATRIBUICAO (=)  {tipo: int}
+            |       |   |-- total
+            |       |   \-- CHAMADA_FUNCAO (soma)  {tipo: int}
+            |       |       \-- LISTA_ARGUMENTOS
+            |       |           |-- total  {tipo: int}
+            |       |           \-- contador  {tipo: int}
+            |       \-- INCREMENTO (++)  {tipo: int}
+            |           \-- contador
+```
+
+A anotação `{tipo: ...}` é a evidência direta da gramática de atributos em
+funcionamento: cada nó exibe o valor do seu atributo sintetizado `tipo`.
 
 ---
 
-## 4. Etapa Semântica (Trabalho 3)
+## 4. Etapa Semântica
 
 ### 4.1 Estratégia de implementação
 
-A análise semântica foi implementada como uma **tradução dirigida pela sintaxe**: as
-ações semânticas estão embutidas nas funções das regras gramaticais de `parser.c` e
-são executadas durante o mesmo percurso da análise sintática. Os cálculos de tipo e o
-registro dos erros ficam isolados em `semantica.c`, e o armazenamento dos atributos de
-cada identificador fica em `tabela_simbolos.c`. Essa separação mantém cada módulo com
-uma responsabilidade só:
+A análise semântica é uma **tradução dirigida pela sintaxe**: as ações semânticas estão
+escritas entre chaves logo após cada produção de `trab_1.y` e são executadas pelo
+`yyparse()` no momento em que a produção é reduzida. Os cálculos de tipo e o registro
+dos erros ficam isolados em `semantica.c`, e os atributos de cada identificador ficam em
+`tabela_simbolos.c`. Cada módulo tem uma responsabilidade só:
 
 | Módulo | Responsabilidade |
 |---|---|
-| `parser.c` | *Quando* cada atributo é calculado e *qual* regra semântica se aplica |
+| `trab_1.y` | *Quando* cada atributo é calculado e *qual* regra semântica se aplica |
 | `semantica.c` | *Como* os tipos se combinam e se são compatíveis; registro dos erros |
 | `tabela_simbolos.c` | *Onde* os atributos dos identificadores ficam guardados |
-| `arvore.c` | Transporte do atributo sintetizado `tipo` entre as regras (campo do nó) |
+| `arvore.c` | Transporte dos atributos entre as regras (campos do nó) |
 
 ### 4.2 Atributos definidos
 
-A gramática de atributos usa **dois tipos de atributos** (requisito mínimo do
-trabalho), somados aos atributos de identificador guardados na tabela de símbolos:
+A gramática de atributos calcula **quatro famílias de atributos** — bem acima do mínimo
+de dois exigido pela especificação —, divididas entre sintetizados e herdados.
 
-#### (a) Atributo **sintetizado**: `tipo`
+#### (a) Atributos **sintetizados** (sobem na árvore)
 
-Calculado de baixo para cima, dos nós folha em direção à raiz. Está materializado no
-campo `tipo` do nó da árvore (`arvore.h`):
+Materializados nos campos do nó (`arvore.h`):
 
 ```c
 typedef struct NoAST {
-    char rotulo[160];
-    char tipo[20];      /* atributo sintetizado "tipo" calculado pela analise semantica */
+    char   rotulo[160];
+    char   tipo[20];      /* atributo sintetizado: tipo da construcao          */
+    int    linha;
+    int    eh_constante;  /* atributo sintetizado: e uma constante conhecida?  */
+    double valor;         /* atributo sintetizado: valor dessa constante       */
     struct NoAST *filhos[MAX_FILHOS];
-    int n_filhos;
+    int    n_filhos;      /* em lista_argumentos: o numero de argumentos       */
 } NoAST;
 ```
 
-Ele nasce nas folhas (regra `fator`): um literal recebe o tipo da sua classe léxica e
-um identificador recebe o tipo gravado na tabela de símbolos. Depois sobe pela cascata
-de expressões, combinando-se a cada operador binário.
+| Atributo | Significado | Nasce em | É usado por |
+|---|---|---|---|
+| `tipo` | tipo da expressão/declaração | literais e identificadores | todas as regras de verificação de tipo |
+| `eh_constante` / `valor` | a subexpressão é constante e qual é seu valor | literais numéricos | detecção de **divisão por zero** |
+| `n_filhos` | número de argumentos de uma chamada | `lista_argumentos` | conferência da assinatura da função |
 
-#### (b) Atributo **herdado**: `tipo_esperado`
+#### (b) Atributos **herdados** (descem na árvore)
 
-Calculado de cima para baixo: o contexto (a declaração, a variável de destino, o
-parâmetro formal ou o tipo de retorno da função) impõe o tipo que a subexpressão
-precisa produzir. Ele é materializado de duas formas no código:
-
-- como **parâmetro** `tipo_esperado` da função auxiliar `verificar_atribuicao()`
-  (`parser.c`, linhas 114–121), usada por `declaracao_variavel`, `atribuicao` e pelo
-  passo de incremento do `for`;
-- como a variável de contexto `funcao_atual_tipo` (`parser.c`, linhas 20–21), definida
-  ao entrar em `declaracao_funcao` e consumida lá dentro por `comando_retorno` e por
-  `parametro` — é literalmente um atributo que o símbolo-pai passa aos filhos:
+No yacc, um atributo herdado é implementado por **ação intermediária** (*mid-rule
+action*) ou por variável de contexto preenchida por um não-terminal reduzido antes dos
+irmãos à direita. As duas formas aparecem no trabalho:
 
 ```c
-/* Contexto da funcao sendo analisada: materializa o atributo herdado
- * "tipo_retorno_esperado" consumido pela regra comando_retorno. */
-static char funcao_atual_nome[MAX_LEXEMA] = "";
-static char funcao_atual_tipo[20] = "";
+/* trab_1.y — contexto da funcao e dos lacos */
+static char funcao_atual[MAX_NOME]   = "";
+static char tipo_retorno_atual[20]   = "";
+static int  funcao_tem_retorno       = 0;
+static int  profundidade_laco        = 0;
 ```
+
+| Atributo herdado | Quem define | Quem consome |
+|---|---|---|
+| `tipo_retorno_atual` | `cabecalho_funcao` | `comando_retorno`, `finalizar_funcao` |
+| `funcao_atual` | `cabecalho_funcao` | `parametro` (monta a assinatura), mensagens de erro |
+| escopo atual | `tabela_simbolos_abrir_escopo()` em `cabecalho_funcao` | toda busca/declaração de identificador |
+| `profundidade_laco` | ação intermediária de `laco_while`, `laco_for`, `laco_do_while` | `comando → "break" ";"` |
+| tipo declarado | `tipo` (reduzido antes do resto) | `declaracao_variavel`, `parametro` |
 
 #### (c) Atributos de identificador (tabela de símbolos)
 
 | Atributo | Significado | Calculado em |
 |---|---|---|
-| `tipo` | tipo da variável ou tipo de retorno da função | `declaracao_variavel`, `parametro`, `declaracao_funcao` |
-| `categoria` | `variavel` ou `funcao` | `declaracao_variavel`/`parametro` vs. `declaracao_funcao` |
+| `tipo` | tipo da variável ou tipo de retorno da função | regras de declaração |
+| `categoria` | `variavel`, `parametro` ou `funcao` | regra que declara |
+| `escopo` | `global` ou nome da função | herdado do escopo aberto |
 | `linha_decl` | linha da declaração (usada nas mensagens de redeclaração) | regras de declaração |
-| `ocorrencias` | quantas vezes o identificador aparece | cada uso, em `usar_identificador()` |
+| `inicializada` | já recebeu algum valor? | inicialização, atribuição e `read` |
+| `ocorrencias` | quantas vezes é usado | cada uso |
 | `n_parametros` / `tipos_parametros[]` | assinatura da função | `parametro` |
 
 ### 4.3 Regras da gramática de atributos e os trechos de código correspondentes
@@ -333,279 +527,486 @@ Notação: `↑` = atributo sintetizado, `↓` = atributo herdado.
 
 ---
 
-**R1. `tipo → "int" | "float" | ... | "void"`**
+**R1. `tipo → "int" | "float" | … | "void"`**
 
 > `tipo.tipo ↑ := lexema`
 
 ```c
-static NoAST* r_tipo(void) {                                    /* parser.c:421 */
-    if (tipo_eh(TK_RESERVADA) && eh_palavra_tipo(atual()->lexema)) {
-        no = no_criar(atual()->lexema);
-        no_set_tipo(no, atual()->lexema);
-        avancar();
-        return no;
-    }
+tipo
+    : palavra_tipo
+      {
+        $$ = no_criar($1.lexema, $1.linha);
+        no_set_tipo($$, $1.lexema);
+      }
+    ;
 ```
 
 ---
 
-**R2. `fator → identificador`**
+**R2. `expressao → identificador`**
 
 > se `identificador` ∉ tabela ⇒ **erro: variável não declarada**
-> senão `fator.tipo ↑ := tabela[identificador].tipo` e `ocorrencias += 1`
+> se é função ⇒ **erro: uso indevido de função**
+> se `¬inicializada` ⇒ **erro: variável não inicializada**
+> senão `expressao.tipo ↑ := tabela[identificador].tipo`, `ocorrencias += 1`
 
 ```c
-static const char* usar_identificador(const char *nome, int linha) {   /* parser.c:99 */
+static const char* usar_identificador(const char *nome, int linha) {
     Simbolo *s = tabela_simbolos_buscar(nome);
+
     if (!s) {
         semantica_erro(linha, "Variavel nao declarada",
                        "identificador '%s' usado sem declaracao previa", nome);
         return "indefinido";
     }
-    tabela_simbolos_registrar_uso(nome);
+    if (s->categoria == CAT_FUNCAO) {
+        semantica_erro(linha, "Uso indevido de funcao",
+                       "'%s' e uma funcao e precisa ser chamada com '()'", nome);
+        return "indefinido";
+    }
+    if (!s->inicializada && !s->avisado) {
+        semantica_erro(linha, "Variavel nao inicializada",
+                       "'%s' e lido antes de receber um valor", nome);
+        s->avisado = 1;   /* evita repetir o mesmo erro a cada uso */
+    }
+
+    s->ocorrencias++;
     return s->tipo;
 }
 ```
 
 ```c
-/* em r_fator (parser.c:901) */
-no = no_criar(atual()->lexema);
-avancar();
-no_set_tipo(no, usar_identificador(nome_var, linha_uso));
+    | TK_ID
+      {
+        $$ = folha($1);
+        no_set_tipo($$, usar_identificador($1.lexema, $1.linha));
+      }
 ```
 
 ---
 
-**R3. `fator → inteiro | float | string | char`**
+**R3. `expressao → literal`**
 
-> `fator.tipo ↑ := int | float | string | char`, conforme a classe léxica do literal
+> `expressao.tipo ↑ :=` tipo da classe léxica
+> `expressao.eh_constante ↑ := verdadeiro`, `expressao.valor ↑ :=` valor do literal
 
 ```c
-if (tipo_eh(TK_INTEIRO) || tipo_eh(TK_FLOAT) || tipo_eh(TK_STRING) || tipo_eh(TK_CHAR)) {
-    TipoToken classe = atual()->tipo;
-    no = no_criar(atual()->lexema);
-    avancar();
-    if (classe == TK_INTEIRO)      no_set_tipo(no, "int");
-    else if (classe == TK_FLOAT)   no_set_tipo(no, "float");
-    else if (classe == TK_STRING)  no_set_tipo(no, "string");
-    else                           no_set_tipo(no, "char");
+    | TK_LIT_INT
+      {
+        $$ = folha($1);
+        no_set_tipo($$, "int");
+        no_set_constante($$, atof($1.lexema));
+      }
+    | TK_LIT_FLOAT
+      {
+        $$ = folha($1);
+        no_set_tipo($$, "float");
+        no_set_constante($$, atof($1.lexema));
+      }
+    | TK_LIT_STRING  { $$ = folha($1); no_set_tipo($$, "string"); }
+    | TK_LIT_CHAR    { $$ = folha($1); no_set_tipo($$, "char");   }
+```
+
+---
+
+**R4. `expressao → expressao op expressao`** (regra 28, todos os operadores binários)
+
+> `expressao.tipo ↑ := regra_de_tipos(categoria(op), esq.tipo ↑, dir.tipo ↑)`
+> se `op = "/"` e `dir.eh_constante ↑` e `dir.valor ↑ = 0` ⇒ **erro: divisão por zero**
+> se ambos constantes ⇒ `expressao.valor ↑ := esq.valor op dir.valor`
+
+Todas as 17 alternativas binárias chamam a mesma função auxiliar, o que mantém as ações
+com uma linha cada:
+
+```c
+expressao
+    : expressao TK_OU expressao   { $$ = operacao_binaria("OPERACAO_LOGICA",     "logica",     $1, $2, $3); }
+    | expressao '+' expressao     { $$ = operacao_binaria("OPERACAO_ARITMETICA", "aritmetica", $1, $2, $3); }
+    | expressao '/' expressao     { $$ = operacao_binaria("OPERACAO_ARITMETICA", "aritmetica", $1, $2, $3); }
+    /* ... */
+```
+
+```c
+static NoAST* operacao_binaria(const char *base, const char *categoria,
+                               NoAST *esquerda, InfoToken operador, NoAST *direita) {
+    NoAST *no = no_rotulado(base, operador.lexema, operador.linha);
+
+    no_add_filho(no, esquerda);
+    no_add_filho(no, direita);
+    no_set_tipo(no, semantica_tipo_operacao(categoria, esquerda->tipo, operador.lexema,
+                                            direita->tipo, operador.linha));
+
+    if (strcmp(operador.lexema, "/") == 0 && direita->eh_constante && direita->valor == 0.0) {
+        semantica_erro(operador.linha, "Divisao por zero",
+                       "o divisor da expressao e a constante zero");
+    }
+    if (strcmp(categoria, "aritmetica") == 0 && esquerda->eh_constante && direita->eh_constante) {
+        no_set_constante(no, calcular_constante(esquerda->valor, operador.lexema, direita->valor));
+    }
     return no;
 }
 ```
 
+A propagação de `eh_constante`/`valor` é o que permite detectar também
+`valor / (5 - 5)`, e não apenas o literal `0` escrito diretamente.
+
 ---
 
-**R4. `expressao_aritmetica → termo op termo` e `termo → fator op fator`**
+**R5. `cabecalho_funcao → ["def"] tipo identificador "("`**
 
-> `resultado.tipo ↑ := tipoOperacao(aritmética, esq.tipo ↑, op, dir.tipo ↑)`
-> ⇒ **erro de tipo** se algum operando não for numérico
+> declara a função na tabela (categoria = função, `tipo` = tipo de retorno)
+> se o nome já existe ⇒ **erro: redeclaração de função**
+> define `funcao_atual ↓`, `tipo_retorno_atual ↓` e **abre o escopo** da função
+
+Este é o ponto onde o **atributo herdado nasce**. O cabeçalho foi separado em um
+não-terminal próprio exatamente para ser reduzido **antes** dos parâmetros e do corpo —
+é assim que a função já está na tabela quando o corpo (que pode chamá-la
+recursivamente) é analisado:
 
 ```c
-static NoAST* r_termo(void) {                                   /* parser.c:872 */
-    NoAST *esq = r_fator();
-    while (lexema_eh("*") || lexema_eh("/")) {
-        ...
-        dir = r_fator();
-        no_add_filho(no, dir);
-        no_set_tipo(no, semantica_tipo_operacao("aritmetica", esq->tipo, operador, dir->tipo, linha_op));
-        esq = no;
+cabecalho_funcao
+    : opt_def tipo TK_ID '('
+      {
+        NoAST *no = no_rotulado("DECLARACAO_FUNCAO", $3.lexema, $3.linha);
+
+        no_set_tipo(no, $2->tipo);
+        no_add_filho(no, $1);
+        no_add_filho(no, $2);
+
+        if (tabela_simbolos_declarar($3.lexema, $2->tipo, CAT_FUNCAO, $3.linha) == NULL) {
+            Simbolo *existente = tabela_simbolos_buscar($3.lexema);
+            semantica_erro($3.linha, "Redeclaracao de funcao",
+                           "'%s' ja foi declarado na linha %d",
+                           $3.lexema, existente ? existente->linha_decl : 0);
+        }
+
+        strncpy(funcao_atual, $3.lexema, sizeof(funcao_atual) - 1);
+        funcao_atual[sizeof(funcao_atual) - 1] = '\0';
+        strncpy(tipo_retorno_atual, $2->tipo, sizeof(tipo_retorno_atual) - 1);
+        tipo_retorno_atual[sizeof(tipo_retorno_atual) - 1] = '\0';
+        funcao_tem_retorno = 0;
+        tabela_simbolos_abrir_escopo($3.lexema);
+
+        $$ = no;
+      }
+    ;
+```
+
+---
+
+**R6. `parametro → tipo identificador`**
+
+> declara o parâmetro no escopo da função (`categoria = parametro`, `inicializada = sim`)
+> acrescenta `tipo.tipo ↑` à assinatura de `funcao_atual ↓`
+> se `tipo.tipo ↑ = void` ⇒ **erro: tipo inválido em parâmetro**
+
+```c
+parametro
+    : tipo TK_ID
+      {
+        $$ = no_rotulado("PARAMETRO", $2.lexema, $2.linha);
+        no_set_tipo($$, $1->tipo);
+        no_add_filho($$, $1);
+
+        if (tabela_simbolos_declarar($2.lexema, $1->tipo, CAT_PARAMETRO, $2.linha) == NULL) {
+            semantica_erro($2.linha, "Redeclaracao de parametro",
+                           "o parametro '%s' aparece duas vezes na funcao '%s'",
+                           $2.lexema, funcao_atual);
+        }
+        if (strcmp($1->tipo, "void") == 0) {
+            semantica_erro($2.linha, "Tipo invalido em parametro",
+                           "o parametro '%s' nao pode ser do tipo void", $2.lexema);
+        }
+        tabela_simbolos_add_parametro(funcao_atual, $1->tipo);
+      }
+    ;
+```
+
+---
+
+**R7. `declaracao_funcao → cabecalho_funcao [parametros] ")" bloco`**
+
+> se `tipo_retorno_atual ↓ ≠ void` e não houve `return` ⇒ **erro: função sem retorno**
+> fecha o escopo da função
+
+```c
+declaracao_funcao
+    : cabecalho_funcao parametros_opt ')' bloco
+      {
+        $$ = $1;
+        no_add_filho($$, $2);
+        no_add_filho($$, $4);
+        finalizar_funcao($4->linha);
+      }
+    ;
+```
+
+```c
+static void finalizar_funcao(int linha) {
+    if (funcao_atual[0] && tipo_retorno_atual[0] &&
+        strcmp(tipo_retorno_atual, "void") != 0 &&
+        strcmp(tipo_retorno_atual, "indefinido") != 0 && !funcao_tem_retorno) {
+        semantica_erro(linha, "Funcao sem retorno",
+                       "funcao '%s' e do tipo '%s' mas nao possui comando return",
+                       funcao_atual, tipo_retorno_atual);
     }
-    return esq;
+    tabela_simbolos_fechar_escopo();
+    funcao_atual[0] = '\0';
+    tipo_retorno_atual[0] = '\0';
+    funcao_tem_retorno = 0;
 }
 ```
 
-As regras `expressao_relacional`, `expressao_logica` e `expressao_bitwise`
-(`parser.c`, linhas 768–845) seguem exatamente o mesmo padrão, mudando apenas a
-categoria passada para `semantica_tipo_operacao()`.
-
 ---
 
-**R5. `declaracao_variavel → tipo identificador "=" expressao ";"`**
+**R8. `declaracao_variavel → tipo identificador "=" expressao ";"`**
 
-> se `identificador` ∈ tabela ⇒ **erro: redeclaração**
-> senão insere na tabela com `tipo ↑` e `categoria := variavel`
-> `expressao.tipo_esperado ↓ := tipo.tipo ↑`
-> se ¬compatível(`tipo_esperado ↓`, `expressao.tipo ↑`) ⇒ **erro de atribuição**
+> declara a variável; se já existe **no mesmo escopo** ⇒ **erro: redeclaração**
+> `tipo.tipo ↑` é herdado pela expressão: se `¬compatível(tipo.tipo, expressao.tipo ↑)`
+> ⇒ **erro: tipo incompatível em atribuição**
+> `inicializada := verdadeiro`
 
 ```c
-static NoAST* r_declaracao_variavel(void) {                     /* parser.c:378 */
-    ...
-    if (nome_var[0]) {
-        if (!tabela_simbolos_declarar_variavel(nome_var, tipo_no->rotulo, linha_var)) {
-            Simbolo *existente = tabela_simbolos_buscar(nome_var);
-            semantica_erro(linha_var, "Redeclaracao de variavel",
+    | tipo TK_ID '=' expressao ';'
+      {
+        $$ = no_rotulado("DECLARACAO_VARIAVEL", $2.lexema, $2.linha);
+        no_set_tipo($$, $1->tipo);
+        no_add_filho($$, $1);
+        no_add_filho($$, $4);
+
+        if (strcmp($1->tipo, "void") == 0) {
+            semantica_erro($2.linha, "Tipo invalido em declaracao",
+                           "a variavel '%s' nao pode ser do tipo void", $2.lexema);
+        }
+        if (tabela_simbolos_declarar($2.lexema, $1->tipo, CAT_VARIAVEL, $2.linha) == NULL) {
+            Simbolo *existente = tabela_simbolos_buscar_escopo_atual($2.lexema);
+            semantica_erro($2.linha, "Redeclaracao de variavel",
                            "'%s' ja foi declarado na linha %d",
-                           nome_var, existente ? existente->linha_decl : 0);
+                           $2.lexema, existente ? existente->linha_decl : 0);
         }
-    }
-
-    if (lexema_eh("=")) {
-        no_add_filho(no, consumir("="));
-        expr = r_expressao();
-        no_add_filho(no, expr);
-        if (nome_var[0]) {
-            verificar_atribuicao(tipo_no->rotulo, expr->tipo, nome_var, linha_var);
-        }
-    }
+        verificar_atribuicao($1->tipo, $4->tipo, $2.lexema, $2.linha);
+        tabela_simbolos_marcar_inicializada($2.lexema);
+      }
 ```
 
 ---
 
-**R6. `atribuicao → identificador op_atribuicao expressao ";"`**
+**R9. `atribuicao_simples → identificador operador_atribuicao expressao`**
 
-> `tipo_destino ↓ := tabela[identificador].tipo` (e verifica se foi declarado)
-> se ¬compatível(`tipo_destino ↓`, `expressao.tipo ↑`) ⇒ **erro de atribuição**
-
-```c
-static NoAST* r_atribuicao(void) {                              /* parser.c:438 */
-    ...
-    strncpy(tipo_destino, usar_identificador(nome_var, linha_var), sizeof(tipo_destino) - 1);
-    ...
-    expr = r_expressao();
-    no_add_filho(no, expr);
-    if (nome_var[0]) {
-        verificar_atribuicao(tipo_destino, expr->tipo, nome_var, linha_var);
-    }
-```
+> o destino precisa existir e não ser uma função
+> `tipo_destino ↓ := tabela[identificador].tipo`
+> se `op ≠ "="` e `¬inicializada` ⇒ **erro: variável não inicializada** (pois `+=` lê antes de escrever)
+> se `¬compatível(tipo_destino ↓, expressao.tipo ↑)` ⇒ **erro: tipo incompatível em atribuição**
+> `inicializada := verdadeiro`
 
 ```c
-static void verificar_atribuicao(const char *tipo_esperado, const char *tipo_obtido,
-                                 const char *destino, int linha) {     /* parser.c:114 */
-    if (!semantica_tipos_compativeis(tipo_esperado, tipo_obtido)) {
-        semantica_erro(linha, "Tipo incompativel em atribuicao",
-                       "nao e possivel atribuir valor do tipo '%s' a '%s', do tipo '%s'",
-                       tipo_obtido, destino, tipo_esperado);
-    }
-}
-```
+atribuicao_simples
+    : TK_ID operador_atribuicao expressao
+      {
+        Simbolo *destino = tabela_simbolos_buscar($1.lexema);
+        const char *tipo_destino = "indefinido";
 
----
+        $$ = no_rotulado("ATRIBUICAO", $2.lexema, $1.linha);
+        no_add_filho($$, folha($1));
+        no_add_filho($$, $3);
 
-**R7. `declaracao_funcao → tipo identificador "(" parametros ")" bloco`**
-
-> se `identificador` ∈ tabela ⇒ **erro: redeclaração de função**
-> senão insere com `categoria := funcao` e `tipo := tipo.tipo ↑` (tipo de retorno)
-> `bloco.tipo_retorno_esperado ↓ := tipo.tipo ↑`
-
-```c
-static NoAST* r_declaracao_funcao(void) {                       /* parser.c:217 */
-    ...
-    if (nome_func[0]) {
-        if (!tabela_simbolos_declarar_funcao(nome_func, tipo_no->rotulo, linha_func)) {
-            Simbolo *existente = tabela_simbolos_buscar(nome_func);
-            semantica_erro(linha_func, "Redeclaracao de funcao",
-                           "'%s' ja foi declarado na linha %d",
-                           nome_func, existente ? existente->linha_decl : 0);
-        }
-    }
-
-    /* atributo herdado: tipo de retorno esperado dentro do corpo desta funcao */
-    strncpy(funcao_atual_nome, nome_func, sizeof(funcao_atual_nome) - 1);
-    strncpy(funcao_atual_tipo, tipo_no->rotulo, sizeof(funcao_atual_tipo) - 1);
-```
-
----
-
-**R8. `parametro → tipo identificador`**
-
-> declara o parâmetro como variável **e** acrescenta `tipo.tipo ↑` à assinatura da
-> função corrente (atributo herdado `funcao_atual_nome ↓`)
-
-```c
-static NoAST* r_parametro(void) {                               /* parser.c:281 */
-    ...
-    if (!tabela_simbolos_declarar_variavel(nome_param, tipo_no->rotulo, linha_param)) { ... }
-    if (funcao_atual_nome[0]) {
-        tabela_simbolos_add_parametro(funcao_atual_nome, tipo_no->rotulo);
-    }
-```
-
----
-
-**R9. `chamada_funcao → identificador "(" lista_argumentos ")"`**
-
-> se `identificador` ∉ tabela ⇒ **erro: função não declarada**
-> se `categoria ≠ funcao` ⇒ **erro: identificador não é função**
-> se `n_argumentos ≠ n_parametros` ⇒ **erro: número de argumentos incompatível**
-> para cada *i*: se ¬compatível(`parametro_i.tipo ↓`, `argumento_i.tipo ↑`) ⇒ **erro de argumento**
-> `chamada_funcao.tipo ↑ := tabela[identificador].tipo` (tipo de retorno)
-
-```c
-static NoAST* r_chamada_funcao(void) {                          /* parser.c:695 */
-    f = tabela_simbolos_buscar(nome_func);
-    if (!f) {
-        semantica_erro(linha_chamada, "Funcao nao declarada",
-                       "funcao '%s' nao foi declarada", nome_func);
-        no_set_tipo(no, "indefinido");
-    } else if (f->categoria != CAT_FUNCAO) {
-        semantica_erro(linha_chamada, "Identificador nao e funcao", ...);
-        no_set_tipo(no, "indefinido");
-    } else {
-        tabela_simbolos_registrar_uso(nome_func);
-        if (f->n_parametros != n_args) {
-            semantica_erro(linha_chamada, "Numero de argumentos incompativel",
-                           "funcao '%s' espera %d argumento(s), mas recebeu %d",
-                           nome_func, f->n_parametros, n_args);
+        if (!destino) {
+            semantica_erro($1.linha, "Variavel nao declarada",
+                           "identificador '%s' usado sem declaracao previa", $1.lexema);
+        } else if (destino->categoria == CAT_FUNCAO) {
+            semantica_erro($1.linha, "Destino invalido em atribuicao",
+                           "'%s' e uma funcao e nao pode receber um valor", $1.lexema);
         } else {
-            for (i = 0; i < n_args; i++) {
-                if (!semantica_tipos_compativeis(f->tipos_parametros[i], argumentos[i]->tipo)) {
-                    semantica_erro(linha_chamada, "Tipo de argumento incompativel",
-                                   "argumento %d de '%s' espera tipo '%s', mas recebeu '%s'",
-                                   i + 1, nome_func, f->tipos_parametros[i], argumentos[i]->tipo);
+            tipo_destino = destino->tipo;
+            destino->ocorrencias++;
+
+            /* "+=", "-=", "*=" e "/=" leem a variavel antes de escrever nela */
+            if (strcmp($2.lexema, "=") != 0 && !destino->inicializada && !destino->avisado) {
+                semantica_erro($1.linha, "Variavel nao inicializada",
+                               "'%s' e usado no operador '%s' antes de receber um valor",
+                               $1.lexema, $2.lexema);
+                destino->avisado = 1;
+            }
+            verificar_atribuicao(tipo_destino, $3->tipo, $1.lexema, $1.linha);
+            destino->inicializada = 1;
+        }
+        no_set_tipo($$, tipo_destino);
+      }
+    ;
+```
+
+---
+
+**R10. `chamada_funcao → identificador "(" [lista_argumentos] ")"`**
+
+> se ∉ tabela ⇒ **erro: função não declarada**
+> se `categoria ≠ funcao` ⇒ **erro: identificador não é função**
+> se `n_parametros ≠ lista_argumentos.n_filhos ↑` ⇒ **erro: número de argumentos incompatível**
+> para cada `i`: se `¬compatível(tipos_parametros[i], arg[i].tipo ↑)` ⇒ **erro: tipo de argumento incompatível**
+> `chamada_funcao.tipo ↑ := tipo de retorno da função`
+
+```c
+chamada_funcao
+    : TK_ID '(' argumentos_opt ')'
+      {
+        Simbolo *f = tabela_simbolos_buscar($1.lexema);
+
+        $$ = no_rotulado("CHAMADA_FUNCAO", $1.lexema, $1.linha);
+        no_add_filho($$, $3);
+        no_set_tipo($$, "indefinido");
+
+        if (!f) {
+            semantica_erro($1.linha, "Funcao nao declarada",
+                           "funcao '%s' nao foi declarada", $1.lexema);
+        } else if (f->categoria != CAT_FUNCAO) {
+            semantica_erro($1.linha, "Identificador nao e funcao",
+                           "'%s' foi declarado como variavel do tipo '%s' e nao pode ser chamado",
+                           $1.lexema, f->tipo);
+        } else {
+            f->ocorrencias++;
+            no_set_tipo($$, f->tipo);
+
+            if (f->n_parametros != $3->n_filhos) {
+                semantica_erro($1.linha, "Numero de argumentos incompativel",
+                               "funcao '%s' espera %d argumento(s), mas recebeu %d",
+                               $1.lexema, f->n_parametros, $3->n_filhos);
+            } else {
+                int i;
+                for (i = 0; i < $3->n_filhos; i++) {
+                    if (!semantica_tipos_compativeis(f->tipos_parametros[i], $3->filhos[i]->tipo)) {
+                        semantica_erro($1.linha, "Tipo de argumento incompativel",
+                                       "argumento %d de '%s' espera tipo '%s', mas recebeu '%s'",
+                                       i + 1, $1.lexema, f->tipos_parametros[i],
+                                       $3->filhos[i]->tipo);
+                    }
                 }
             }
         }
-        no_set_tipo(no, f->tipo);
-    }
+      }
+    ;
 ```
+
+O atributo `n_filhos ↑` da `lista_argumentos` funciona como contador de argumentos: a
+lista é construída sem nós de pontuação, de modo que cada filho é exatamente um
+argumento.
 
 ---
 
-**R10. `comando_retorno → "return" [expressao] ";"`**
+**R11. `comando_retorno → "return" [expressao] ";"`**
 
-> `expressao.tipo_esperado ↓ := funcao_atual_tipo ↓`
-> se a função é `void` e há expressão ⇒ **erro**
-> se ¬compatível ⇒ **erro: tipo de retorno incompatível**
-> se a função não é `void` e não há expressão ⇒ **erro**
+> compara `expressao.tipo ↑` com o atributo herdado `tipo_retorno_atual ↓`
+> `return;` em função não-`void` ⇒ **erro**; `return expr;` em função `void` ⇒ **erro**
+> marca `funcao_tem_retorno ↑` (consumido por R7)
 
 ```c
-static NoAST* r_comando_retorno(void) {                         /* parser.c:654 */
-    if (!lexema_eh(";")) {
-        NoAST *expr = r_expressao();
-        ...
-        if (funcao_atual_nome[0]) {
-            if (strcmp(funcao_atual_tipo, "void") == 0) {
-                semantica_erro(linha_ret, "Tipo de retorno incompativel",
+    | TK_RETURN expressao ';'
+      {
+        $$ = no_regra("COMANDO_RETORNO", $1.linha, 1, $2);
+        no_set_tipo($$, $2->tipo);
+        funcao_tem_retorno = 1;
+
+        if (funcao_atual[0]) {
+            if (strcmp(tipo_retorno_atual, "void") == 0) {
+                semantica_erro($1.linha, "Tipo de retorno incompativel",
                                "funcao '%s' e do tipo void e nao pode retornar um valor",
-                               funcao_atual_nome);
-            } else if (!semantica_tipos_compativeis(funcao_atual_tipo, expr->tipo)) {
-                semantica_erro(linha_ret, "Tipo de retorno incompativel",
+                               funcao_atual);
+            } else if (!semantica_tipos_compativeis(tipo_retorno_atual, $2->tipo)) {
+                semantica_erro($1.linha, "Tipo de retorno incompativel",
                                "funcao '%s' deve retornar '%s', mas a expressao e do tipo '%s'",
-                               funcao_atual_nome, funcao_atual_tipo, expr->tipo);
+                               funcao_atual, tipo_retorno_atual, $2->tipo);
             }
         }
-    } else { ... }
+      }
 ```
 
 ---
 
-**R11. `comando_incremento → identificador ("++" | "--") ";"`** e
-**`comando_leitura → "read" "(" identificador ")" ";"`**
+**R12. `laco_while → "while" "(" expressao ")" bloco`** (e os demais laços)
 
-> o identificador precisa estar declarado; no incremento, o tipo precisa ser numérico
-> (a regra reaproveita a tabela aritmética, pois `x++` equivale a `x + 1`)
+> `profundidade_laco ↓ += 1` **antes** de analisar o corpo, `-= 1` ao sair
+> se `¬pode_ser_condicao(expressao.tipo ↑)` ⇒ **erro: condição inválida**
+
+A ação intermediária `{ profundidade_laco++; }` é executada assim que o `)` é empilhado,
+isto é, **antes** da redução do `bloco`. É o mecanismo do yacc para atributos herdados:
 
 ```c
-tipo_var = usar_identificador(nome_var, linha_var);              /* parser.c:475 */
-/* reaproveita a regra aritmetica: "x++" equivale a "x + 1" */
-no_set_tipo(no, semantica_tipo_operacao("aritmetica", tipo_var, operador, "int", linha_var));
+laco_while
+    : TK_WHILE '(' expressao ')' { profundidade_laco++; } bloco
+      {
+        $$ = no_regra("LACO_WHILE", $1.linha, 2, $3, $6);
+        verificar_condicao($3, "while");
+        profundidade_laco--;
+      }
+    ;
+```
+
+---
+
+**R13. `comando → "break" ";"`**
+
+> se `profundidade_laco ↓ = 0` ⇒ **erro: break fora de laço**
+
+```c
+    | TK_BREAK ';'
+      {
+        $$ = no_criar("COMANDO_BREAK", $1.linha);
+        if (profundidade_laco == 0) {
+            semantica_erro($1.linha, "Comando break fora de laco",
+                           "'break' so pode aparecer dentro de while, for ou do-while");
+        }
+      }
+```
+
+---
+
+**R14. `comando_leitura → "read" "(" identificador ")" ";"`**
+
+> o identificador precisa existir e ser variável
+> `inicializada := verdadeiro` (ler é escrever na variável)
+
+```c
+comando_leitura
+    : TK_READ '(' TK_ID ')' ';'
+      {
+        Simbolo *destino = tabela_simbolos_buscar($3.lexema);
+
+        $$ = no_regra("COMANDO_LEITURA", $1.linha, 1, folha($3));
+
+        if (!destino || destino->categoria == CAT_FUNCAO) {
+            semantica_erro($3.linha, "Variavel nao declarada",
+                           "'%s' nao e uma variavel valida para leitura", $3.lexema);
+            no_set_tipo($$, "indefinido");
+        } else {
+            destino->ocorrencias++;
+            destino->inicializada = 1;
+            no_set_tipo($$, destino->tipo);
+        }
+      }
+    ;
+```
+
+---
+
+**R15. `incremento → identificador ("++" | "--")`**
+
+> reaproveita a regra aritmética: `x++` equivale a `x + 1`
+
+```c
+incremento
+    : TK_ID TK_INCR
+      {
+        $$ = no_rotulado("INCREMENTO", "++", $1.linha);
+        no_add_filho($$, folha($1));
+        no_set_tipo($$, semantica_tipo_operacao("aritmetica",
+                        usar_identificador($1.lexema, $1.linha), "++", "int", $1.linha));
+      }
 ```
 
 ### 4.4 Regras de compatibilidade de tipos
 
-Implementadas em `semantica.c`. Os tipos são agrupados em: **numéricos**
-(`int`, `long`, `float`, `double`), **inteiros** (`int`, `long`), **reais**
-(`float`, `double`) e os demais (`bool`, `char`, `string`, `void`).
+Implementadas em `semantica.c`. Os tipos são agrupados em: **inteiros** (`int`, `long`),
+**reais** (`float`, `double`), **numéricos** (a união dos dois) e os demais (`bool`,
+`char`, `string`, `void`).
 
 ```c
 int semantica_tipos_compativeis(const char *esperado, const char *obtido) {
@@ -613,6 +1014,9 @@ int semantica_tipos_compativeis(const char *esperado, const char *obtido) {
     if (strcmp(esperado, obtido) == 0) return 1;
     /* coercao implicita permitida apenas dentro do grupo numerico */
     if (eh_numerico(esperado) && eh_numerico(obtido)) return 1;
+    /* uma condicao logica tambem pode ser guardada em um numero */
+    if (eh_numerico(esperado) && strcmp(obtido, "bool") == 0) return 1;
+    if (strcmp(esperado, "bool") == 0 && eh_numerico(obtido)) return 1;
     return 0;
 }
 ```
@@ -621,42 +1025,77 @@ int semantica_tipos_compativeis(const char *esperado, const char *obtido) {
 |---|---|---|
 | Aritmética (`+ - * /`, `++`, `--`) | ambos numéricos | `float` se algum for real, senão `int` |
 | Relacional (`== != > < >= <=`) | ambos numéricos **ou** tipos idênticos | `bool` |
-| Lógica (`&&`, `\|\|`) | numéricos ou `bool` | `bool` |
-| Bit a bit (`& \| ^ << >>`) | ambos inteiros | `int` |
+| Lógica (`&&`, `\|\|`, `!`) | numéricos ou `bool` | `bool` |
+| Bit a bit (`& \| ^ ~ << >>`) | ambos inteiros | `int` |
 | Atribuição | tipos iguais ou coerção numérica | tipo do destino |
+| Condição de `if`/`while`/`for`/`do` | numérico ou `bool` | — |
 
 **Contenção de erros em cascata:** quando um operando já tem tipo `indefinido`
 (resultado de um erro anterior, como o uso de uma variável não declarada), a regra é
-suspensa e o resultado continua `indefinido`, sem gerar um segundo erro. Isso evita
-que um único problema real produza dezenas de mensagens derivadas — prática
-recomendada por Louden (2004, cap. 6) para relatórios de erro legíveis.
+suspensa e o resultado continua `indefinido`, sem gerar um segundo erro. Isso evita que
+um único problema real produza dezenas de mensagens derivadas — prática recomendada por
+Louden (2004, cap. 6) para relatórios de erro legíveis.
 
 ### 4.5 Erros semânticos detectados
 
-Os onze casos cobertos foram escolhidos entre os erros semânticos mais frequentes em
-linguagens populares (`ReferenceError` do JavaScript, `NameError` do Python,
-*incompatible types* e *cannot find symbol* do Java, *too few arguments* do C):
+Os casos cobertos foram escolhidos entre os erros semânticos mais frequentes em
+linguagens populares (`ReferenceError` do JavaScript, `NameError` e
+`UnboundLocalError` do Python, *incompatible types*, *cannot find symbol* e
+*missing return statement* do Java, *too few arguments* e *division by zero* do C):
 
 | # | Tipo de erro | Exemplo que o dispara |
 |---|---|---|
 | 1 | Variável não declarada | `resultado = 10;` sem declarar `resultado` |
-| 2 | Redeclaração de variável | `int valor = 10; int valor = 99;` |
-| 3 | Redeclaração de função | duas funções com o mesmo nome |
-| 4 | Função não declarada | `soma(valor, 10);` sem declarar `soma` |
-| 5 | Identificador não é função | `a(2);` quando `a` é uma variável |
-| 6 | Número de argumentos incompatível | `dobro(1, 2)` quando `dobro` tem 1 parâmetro |
-| 7 | Tipo de argumento incompatível | `dobro(s)` com `s` do tipo `string` |
-| 8 | Tipo incompatível em atribuição | `int a; a = "texto";` |
-| 9 | Tipo incompatível em operação aritmética | `valor + texto` (`int` + `string`) |
-| 10 | Tipo incompatível em comparação / lógica / bit a bit | `s > a`, `s && a`, `a & f` |
-| 11 | Tipo de retorno incompatível | `return "texto";` em função `int`; `return 5;` em função `void` |
+| 2 | Variável não inicializada | `float taxa; write(taxa);` |
+| 3 | Redeclaração de variável (no mesmo escopo) | `int valor = 10; int valor = 99;` |
+| 4 | Redeclaração de função / de parâmetro | duas funções com o mesmo nome |
+| 5 | Função não declarada | `somar(valor, 2);` sem declarar `somar` |
+| 6 | Identificador não é função / uso indevido de função | `a(2);` com `a` variável; `x = soma;` |
+| 7 | Número de argumentos incompatível | `dobro(valor, 3)` quando `dobro` tem 1 parâmetro |
+| 8 | Tipo de argumento incompatível | `dobro(nome)` com `nome` do tipo `string` |
+| 9 | Tipo incompatível em atribuição | `int valor; valor = nome;` |
+| 10 | Tipo incompatível em operação aritmética / comparação / lógica / bit a bit | `valor + nome`, `nome > valor`, `taxa & 1` |
+| 11 | Tipo de retorno incompatível | `return "texto";` em função `int`; `return 5;` em função `void`; `return;` em função `int` |
+| 12 | Função sem retorno | função `float` cujo corpo não tem `return` |
+| 13 | Divisão por zero | `valor / 0`, `valor / (5 - 5)` |
+| 14 | `break` fora de laço | `break;` no corpo de uma função, sem laço em volta |
+| 15 | Tipo inválido em declaração/parâmetro | `void x;`, `int f(void a)` |
+| 16 | Condição inválida | `if (nome) { ... }` com `nome` do tipo `string` |
+| 17 | Uso de valor `void` | `x = imprime();` com `imprime` do tipo `void` |
 
 Formato da mensagem (com **tipo do erro** e **linha**, como pede a especificação):
 
 ```
-Erro semantico [Tipo incompativel em atribuicao] (L:18): nao e possivel atribuir
-valor do tipo 'string' a 'a', do tipo 'int'
+Erro semantico [Tipo incompativel em atribuicao] (L:22): nao e possivel atribuir
+valor do tipo 'string' a 'valor', do tipo 'int'
 ```
+
+### 4.6 Avisos semânticos
+
+Além dos erros, o compilador emite **avisos** para situações suspeitas que não impedem a
+compilação. Eles são contados e impressos separadamente, de modo que **não afetam** a
+decisão de gerar a árvore sintática:
+
+```c
+int tabela_simbolos_avisar_nao_usados(void) {
+    int i, total = 0;
+
+    for (i = 0; i < n_simbolos; i++) {
+        if (tabela[i].ocorrencias > 0) continue;
+        if (tabela[i].categoria == CAT_FUNCAO && strcmp(tabela[i].nome, "main") == 0) continue;
+
+        semantica_aviso(tabela[i].linha_decl, "Identificador declarado e nao utilizado",
+                        "'%s' foi declarado no escopo '%s' e nunca e usado",
+                        tabela[i].nome, tabela[i].escopo);
+        total++;
+    }
+    return total;
+}
+```
+
+Esse aviso é o uso prático do atributo `ocorrencias`: ele percorre a tabela já completa,
+depois do `yyparse()`, e aponta todo identificador declarado com contagem de usos zero
+(com exceção da `main`, que nunca é chamada pelo próprio programa).
 
 ---
 
@@ -665,74 +1104,130 @@ valor do tipo 'string' a 'a', do tipo 'int'
 ### 5.1 Estrutura
 
 A tabela foi estendida no Trabalho 3 para comportar os atributos da gramática de
-atributos (`tabela_simbolos.h`):
+atributos — em especial **escopo** e **inicializada**, que não existiam no Trabalho 2
+(`tabela_simbolos.h`):
 
 ```c
-typedef enum { CAT_VARIAVEL, CAT_FUNCAO } CategoriaSimbolo;
+typedef enum { CAT_VARIAVEL, CAT_PARAMETRO, CAT_FUNCAO } CategoriaSimbolo;
 
 typedef struct {
-    char nome[100];
-    char tipo[20];                  /* tipo da variavel ou tipo de retorno da funcao */
-    CategoriaSimbolo categoria;     /* variavel ou funcao */
-    int linha_decl;                 /* linha em que o identificador foi declarado */
-    int ocorrencias;                /* quantas vezes o identificador aparece no fonte */
-    int n_parametros;                           /* apenas para funcoes */
-    char tipos_parametros[MAX_PARAMETROS][20];  /* apenas para funcoes */
+    char   nome[MAX_NOME];
+    char   tipo[20];                 /* tipo da variavel ou tipo de retorno da funcao */
+    char   escopo[MAX_NOME];         /* "global" ou o nome da funcao que a declarou   */
+    CategoriaSimbolo categoria;
+    int    linha_decl;               /* linha da declaracao                           */
+    int    ocorrencias;              /* quantos usos (fora da declaracao)             */
+    int    inicializada;             /* 1 quando ja recebeu algum valor               */
+    int    avisado;                  /* 1 quando o uso sem inicializacao ja foi reportado */
+    int    ativo;                    /* 1 enquanto o escopo da declaracao estiver aberto  */
+    int    n_parametros;                          /* apenas para funcoes */
+    char   tipos_parametros[MAX_PARAMETROS][20];  /* assinatura da funcao */
 } Simbolo;
 ```
 
+### 5.2 Escopos
+
+**Novidade do Trabalho 3.** A tabela do Trabalho 2 era plana: duas variáveis homônimas
+em funções diferentes eram tratadas como redeclaração. Agora cada função abre um escopo
+próprio. O ponto delicado é que a tabela **final precisa ser impressa por completo** —
+então fechar um escopo não remove os símbolos, apenas os marca como inativos:
+
+```c
+/* Fecha o escopo corrente: os simbolos locais saem de vista, mas continuam na
+ * tabela para que ela possa ser impressa por completo no final da analise. */
+void tabela_simbolos_fechar_escopo(void) {
+    int i;
+    for (i = 0; i < n_simbolos; i++) {
+        if (strcmp(tabela[i].escopo, escopo_atual) == 0) {
+            tabela[i].ativo = 0;
+        }
+    }
+    strcpy(escopo_atual, "global");
+}
+
+/* A busca percorre a tabela de tras para frente: assim um simbolo local sempre
+ * e encontrado antes de um global de mesmo nome (regra de sombreamento). */
+Simbolo* tabela_simbolos_buscar(const char *nome) {
+    int i;
+    for (i = n_simbolos - 1; i >= 0; i--) {
+        if (tabela[i].ativo && strcmp(tabela[i].nome, nome) == 0) {
+            return &tabela[i];
+        }
+    }
+    return NULL;
+}
+```
+
+A detecção de redeclaração usa a busca **restrita ao escopo corrente**
+(`tabela_simbolos_buscar_escopo_atual`), e é um efeito direto da própria inserção:
+`tabela_simbolos_declarar()` devolve `NULL` quando o nome já existe no escopo.
+
 | Operação | Função | Usada por |
 |---|---|---|
-| Declarar variável/parâmetro | `tabela_simbolos_declarar_variavel` | R5, R8 |
-| Declarar função | `tabela_simbolos_declarar_funcao` | R7 |
-| Registrar parâmetro na assinatura | `tabela_simbolos_add_parametro` | R8 |
-| Consultar (declarado? qual tipo?) | `tabela_simbolos_buscar` | R2, R6, R9, R10, R11 |
-| Contabilizar uso | `tabela_simbolos_registrar_uso` | R2, R9, R11 |
+| Abrir/fechar escopo | `tabela_simbolos_abrir_escopo` / `_fechar_escopo` | R5, R7 |
+| Declarar identificador | `tabela_simbolos_declarar` | R5, R6, R8 |
+| Registrar parâmetro na assinatura | `tabela_simbolos_add_parametro` | R6 |
+| Consultar (declarado? qual tipo?) | `tabela_simbolos_buscar` | R2, R9, R10, R14 |
+| Consultar no escopo atual (redeclaração) | `tabela_simbolos_buscar_escopo_atual` | R8 |
+| Marcar inicialização | `tabela_simbolos_marcar_inicializada` | R8, R9, R14 |
+| Apontar não utilizados | `tabela_simbolos_avisar_nao_usados` | pós-análise |
 
-As funções de declaração **retornam 0 quando o nome já existe**, e é esse retorno que
-o parser converte no erro de redeclaração — a detecção de redeclaração é, portanto,
-um efeito direto da própria inserção na tabela.
-
-### 5.2 Tabela final do `fonte1.txt` (programa correto)
+### 5.3 Tabela final do `fonte1.txt` (programa correto)
 
 ```
-=================== TABELA 2: TABELA DE SIMBOLOS ===================
-Nome               | Categoria  | Tipo       | Linha    | Ocorrencias | Parametros
--------------------+------------+------------+----------+-------------+-----------------------
-soma               | funcao     | int        | 4        | 2           | int, int
-a                  | variavel   | int        | 4        | 2           | -
-b                  | variavel   | int        | 4        | 2           | -
-media              | funcao     | float      | 8        | 2           | float, float
-nota1              | variavel   | float      | 8        | 2           | -
-nota2              | variavel   | float      | 8        | 2           | -
-resultado          | variavel   | float      | 9        | 2           | -
-main               | funcao     | int        | 13       | 1           | (sem parametros)
-contador           | variavel   | int        | 14       | 4           | -
-total              | variavel   | int        | 15       | 4           | -
-valor              | variavel   | float      | 16       | 3           | -
-media_final        | variavel   | float      | 17       | 3           | -
+=========== TABELA 2: TABELA DE SIMBOLOS ===========
+Nome             | Categoria  | Tipo       | Escopo     | Linha | Inic. | Ocorrencias | Parametros
+-----------------+------------+------------+------------+-------+-------+-------------+---------------------
+soma             | funcao     | int        | global     | 4     | -     | 1           | int, int
+a                | parametro  | int        | soma       | 4     | sim   | 1           | -
+b                | parametro  | int        | soma       | 4     | sim   | 1           | -
+media            | funcao     | float      | global     | 8     | -     | 1           | float, float
+nota1            | parametro  | float      | media      | 8     | sim   | 1           | -
+nota2            | parametro  | float      | media      | 8     | sim   | 1           | -
+resultado        | variavel   | float      | media      | 9     | sim   | 1           | -
+main             | funcao     | int        | global     | 13    | -     | 0           | (vazio)
+contador         | variavel   | int        | main       | 14    | sim   | 3           | -
+total            | variavel   | int        | main       | 15    | sim   | 3           | -
+valor            | variavel   | float      | main       | 16    | sim   | 2           | -
+media_final      | variavel   | float      | main       | 17    | sim   | 2           | -
 ```
 
-Leitura da tabela: `soma` é uma **função** que retorna `int` e cuja assinatura é
-`(int, int)` — foi essa assinatura, registrada pela regra R8, que permitiu validar a
-chamada `soma(total, contador)` na linha 21. `media_final` é uma **variável** `float`
-declarada na linha 17 e usada 3 vezes.
+Leitura da tabela: `soma` é uma **função** global que retorna `int` e cuja assinatura é
+`(int, int)` — foi essa assinatura, registrada pela regra R6, que permitiu validar a
+chamada `soma(total, contador)` na linha 21. `resultado` é uma variável `float` que
+pertence ao **escopo da função `media`**, e não ao escopo global. A coluna `Inic.`
+mostra "-" para funções, porque o atributo só faz sentido para variáveis.
 
-### 5.3 Tabela final do `fonte2.txt` (programa com erros)
+### 5.4 Tabela final do `fonte2.txt` (programa com erros)
 
 ```
-=================== TABELA 2: TABELA DE SIMBOLOS ===================
-Nome               | Categoria  | Tipo       | Linha    | Ocorrencias | Parametros
--------------------+------------+------------+----------+-------------+-----------------------
-main               | funcao     | int        | 1        | 1           | (sem parametros)
-valor              | variavel   | int        | 2        | 9           | -
-texto              | variavel   | string     | 6        | 2           | -
+=========== TABELA 2: TABELA DE SIMBOLOS ===========
+Nome             | Categoria  | Tipo       | Escopo     | Linha | Inic. | Ocorrencias | Parametros
+-----------------+------------+------------+------------+-------+-------+-------------+---------------------
+dobro            | funcao     | int        | global     | 4     | -     | 2           | int
+n                | parametro  | int        | dobro      | 4     | sim   | 1           | -
+semRetorno       | funcao     | float      | global     | 9     | -     | 0           | int, int
+a                | parametro  | int        | semRetorno | 9     | sim   | 1           | -
+b                | parametro  | int        | semRetorno | 9     | sim   | 1           | -
+parcial          | variavel   | int        | semRetorno | 10    | sim   | 0           | -
+main             | funcao     | int        | global     | 13    | -     | 0           | (vazio)
+valor            | variavel   | int        | main       | 14    | sim   | 14          | -
+taxa             | variavel   | float      | main       | 15    | nao   | 1           | -
+nome             | variavel   | string     | main       | 16    | sim   | 2           | -
 ```
 
-Note que `resultado` e `soma` **não** aparecem: eles foram usados sem jamais terem
-sido declarados, e é justamente por não estarem na tabela que os erros semânticos 1 e
-4 foram emitidos. O segundo `int valor` (linha 10) também não gerou uma nova linha —
-gerou o erro de redeclaração.
+Como a tabela explica os erros:
+
+- `resultado` e `somar` **não aparecem**: foram usados sem nunca terem sido declarados,
+  e é justamente por não estarem na tabela que os erros 1 e 5 foram emitidos.
+- `taxa` aparece com `Inic. = nao`: foi declarada sem valor inicial e lida logo em
+  seguida, o que gerou o erro "Variável não inicializada".
+- O segundo `int valor` (linha 19) **não gerou uma nova linha** — gerou o erro de
+  redeclaração, porque `valor` já existia no escopo `main`.
+- `semRetorno` e `parcial` estão com `Ocorrencias = 0`, o que produziu os dois avisos de
+  identificador declarado e não utilizado.
+- Note que `a` e `b` de `semRetorno` convivem com os nomes de outras funções sem
+  conflito, graças aos escopos.
 
 ---
 
@@ -743,6 +1238,7 @@ gerou o erro de redeclaração.
 ```
 Processando analise lexica...
 Processando analise sintatica e semantica...
+Arvore sintatica gravada em: arvores_fonte1.txt
 
 --------- RESUMO DA ANALISE ---------
 Erros lexicos....: 0
@@ -753,7 +1249,7 @@ CONCLUIDO!
 Verifique o arquivo: saida_fonte1.txt
 ```
 
-Como não houve erro algum, a árvore de análise anotada foi gravada em
+Como não houve erro algum, a árvore sintática anotada foi gravada em
 `arvores_fonte1.txt`.
 
 ### 6.2 Saída de tela para o `fonte2.txt` (os três tipos de erro)
@@ -761,112 +1257,134 @@ Como não houve erro algum, a árvore de análise anotada foi gravada em
 ```
 --------- RESUMO DA ANALISE ---------
 Erros lexicos....: 3
-Erro lexico [Caractere invalido] (L:4, C:5): '@'
-Erro lexico [String nao fechada] (L:6, C:20): '"Oi ;'
-Erro lexico [Identificador malformado] (L:8, C:9): '123variavel'
-Erros sintaticos.: 9
-Erro sintatico (L:8, C:5): esperado um valor (identificador, numero, string, char ou '('), encontrado 'int'
-Erro sintatico (L:8, C:21): esperado ';', encontrado '='
-Erro sintatico (L:8, C:21): esperado um comando (declaracao, atribuicao, if, while, for, do, read, write ou return), encontrado '='
-Erro sintatico (L:16, C:19): esperado ')', encontrado '{'
-Erro sintatico (L:20, C:11): esperado '(', encontrado 'valor'
-Erro sintatico (L:22, C:5): esperado ';', encontrado '}'
-Erro sintatico (L:25, C:1): esperado um valor (identificador, numero, string, char ou '('), encontrado '}'
-Erro sintatico (L:25, C:1): esperado ';', encontrado 'fim do arquivo'
-Erro sintatico (L:25, C:1): esperado '}', encontrado 'fim do arquivo'
-Erros semanticos.: 4
-Erro semantico [Redeclaracao de variavel] (L:10): 'valor' ja foi declarado na linha 2
-Erro semantico [Variavel nao declarada] (L:12): identificador 'resultado' usado sem declaracao previa
-Erro semantico [Tipo incompativel em operacao aritmetica] (L:12): operador '+' nao se aplica aos tipos 'int' e 'string'
-Erro semantico [Funcao nao declarada] (L:14): funcao 'soma' nao foi declarada
+Erro lexico [Caractere invalido] (L:30, C:16): '@'
+Erro lexico [Identificador malformado] (L:31, C:9): '123contador'
+Erro lexico [String nao fechada] (L:32, C:20): '"Oi ;'
+Erros sintaticos.: 4
+Erro sintatico (L:30): encontrado literal inteiro, esperado ';'
+Erro sintatico (L:33): encontrado '='
+Erro sintatico (L:36): encontrado ';'
+Erro sintatico (L:40): encontrado '}', esperado ';'
+Erros semanticos.: 11
+Erro semantico [Funcao sem retorno] (L:9): funcao 'semRetorno' e do tipo 'float' mas nao possui comando return
+Erro semantico [Redeclaracao de variavel] (L:19): 'valor' ja foi declarado na linha 14
+Erro semantico [Variavel nao declarada] (L:20): identificador 'resultado' usado sem declaracao previa
+Erro semantico [Variavel nao inicializada] (L:21): 'taxa' e lido antes de receber um valor
+Erro semantico [Tipo incompativel em atribuicao] (L:22): nao e possivel atribuir valor do tipo 'string' a 'valor', do tipo 'int'
+Erro semantico [Divisao por zero] (L:23): o divisor da expressao e a constante zero
+Erro semantico [Numero de argumentos incompativel] (L:24): funcao 'dobro' espera 1 argumento(s), mas recebeu 2
+Erro semantico [Tipo de argumento incompativel] (L:25): argumento 1 de 'dobro' espera tipo 'int', mas recebeu 'string'
+Erro semantico [Funcao nao declarada] (L:26): funcao 'somar' nao foi declarada
+Erro semantico [Comando break fora de laco] (L:27): 'break' so pode aparecer dentro de while, for ou do-while
+Erro semantico [Funcao sem retorno] (L:13): funcao 'main' e do tipo 'int' mas nao possui comando return
+Avisos...........: 2
+Aviso semantico [Identificador declarado e nao utilizado] (L:9): 'semRetorno' foi declarado no escopo 'global' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:10): 'parcial' foi declarado no escopo 'semRetorno' e nunca e usado
 -------------------------------------
 ```
 
+Observe que **os três tipos de erro aparecem com o seu tipo e a sua linha**, e que a
+análise chegou até a última linha do arquivo (o erro da linha 40 é o penúltimo comando)
+graças à recuperação descrita na seção 3.5.
+
 ### 6.3 Os arquivos de teste
 
-**`fonte1.txt` — correto nas três fases.** Exercita import de biblioteca, três
-funções (duas com parâmetros), chamadas de função com verificação de assinatura,
-declarações com inicialização, laço `while`, incremento, comando `write`, comentários
-de linha e de bloco, expressão lógica combinando comparações e dois comandos `return`
-com o tipo correto.
+**`fonte1.txt` — correto nas três fases.** Exercita import de biblioteca, três funções
+(duas com parâmetros), chamadas de função com verificação de assinatura, declarações com
+inicialização, laço `while`, incremento, comando `write`, comentários de linha e de
+bloco, expressão lógica combinando comparações e dois comandos `return` com o tipo
+correto.
 
 **`fonte2.txt` — contém os três tipos de erro, como exige a especificação:**
 
 | Linha | Trecho | Erro |
 |---|---|---|
-| 4 | `@valor = 20;` | **léxico** — caractere inválido |
-| 6 | `string texto = "Oi ;` | **léxico** — string não fechada |
-| 8 | `int 123variavel = 5;` | **léxico** — identificador malformado |
-| 16 | `if (valor > 5 {` | **sintático** — falta `)` |
-| 20 | `while valor < 100) {` | **sintático** — falta `(` |
-| 21 | `valor = valor + 1` | **sintático** — falta `;` |
-| 24 | `return` | **sintático** — falta `;` |
-| 10 | `int valor = 99;` | **semântico** — redeclaração de variável |
-| 12 | `resultado = valor + texto;` | **semântico** — variável não declarada **e** `int + string` |
-| 14 | `soma(valor, 10);` | **semântico** — função não declarada |
+| 30 | `valor = 10 @ 2;` | **léxico** — caractere inválido |
+| 31 | `int 123contador = 5;` | **léxico** — identificador malformado |
+| 32 | `string texto = "Oi ;` | **léxico** — string não fechada |
+| 30, 33 | consequência dos dois primeiros erros léxicos | **sintático** — o token que faltou desarruma o comando |
+| 36 | `valor = valor + ;` | **sintático** — falta o operando direito |
+| 39/40 | `valor = valor + 1` | **sintático** — falta `;` |
+| 9 | `float semRetorno(...) { ... }` | **semântico** — função `float` sem `return` |
+| 19 | `int valor = 99;` | **semântico** — redeclaração de variável |
+| 20 | `resultado = valor + 1;` | **semântico** — variável não declarada |
+| 21 | `write(taxa);` | **semântico** — variável não inicializada |
+| 22 | `valor = nome;` | **semântico** — `string` atribuída a `int` |
+| 23 | `valor = valor / 0;` | **semântico** — divisão por zero |
+| 24 | `valor = dobro(valor, 3);` | **semântico** — número de argumentos |
+| 25 | `valor = dobro(nome);` | **semântico** — tipo do argumento |
+| 26 | `somar(valor, 2);` | **semântico** — função não declarada |
+| 27 | `break;` | **semântico** — `break` fora de laço |
+| 42 | `return` sem valor em `int main` | **semântico** — função sem retorno |
 
 ---
 
 ## 7. Limitações conhecidas
 
-Registradas aqui por honestidade técnica e como sugestão de trabalhos futuros:
+Registradas por honestidade técnica e como sugestão de trabalhos futuros:
 
-1. **Escopo único (global).** A tabela de símbolos é plana: não há pilha de escopos
-   por bloco ou por função. Duas variáveis homônimas em funções diferentes são
-   tratadas como redeclaração. A evolução natural seria uma tabela encadeada por
-   escopo, com `abrir_escopo()`/`fechar_escopo()` nas regras `bloco` e
-   `declaracao_funcao`, como descrito em Aho et al. (2008, seção 2.7).
-2. **Não há verificação de caminho de retorno.** O compilador detecta um `return` com
-   tipo errado, mas não detecta que uma função `int` possa terminar sem executar
-   nenhum `return`, pois isso exige análise de fluxo de controle.
-3. **A condição de `if`/`while` não é exigida como booleana**, seguindo a tradição do
-   C, em que qualquer valor numérico serve como condição.
-4. **Funções devem ser declaradas antes de serem chamadas**, já que a análise é de
-   uma passagem só; não há a fase de pré-varredura de assinaturas que linguagens com
+1. **Escopo por função, não por bloco.** Já existe uma pilha de escopos, mas com apenas
+   dois níveis: global e função. Uma variável declarada dentro de um `if` ou de um
+   `while` continua visível no resto da função, como em JavaScript com `var`. A evolução
+   natural é abrir/fechar escopo também na regra `bloco`.
+2. **Não há análise de fluxo de controle.** O compilador detecta que uma função não-`void`
+   não possui *nenhum* `return`, mas não detecta que exista um caminho de execução capaz
+   de chegar ao fim da função sem passar por um — isso exigiria construir o grafo de
+   fluxo de controle.
+3. **A divisão por zero só é detectada quando o divisor é constante.** `valor / x` com
+   `x = 0` em tempo de execução não é (nem poderia ser) apontado em tempo de compilação.
+4. **Funções devem ser declaradas antes de serem chamadas**, já que a análise semântica
+   é de uma passagem só; não há a pré-varredura de assinaturas que linguagens com
    declaração postergada exigem.
+5. **Coerção numérica silenciosa.** Atribuir um `float` a um `int` é aceito sem aviso de
+   perda de precisão, seguindo a tradição do C.
 
 ---
 
 ## 8. Referências
 
-AHO, A. V.; LAM, M. S.; SETHI, R.; ULLMAN, J. D. **Compiladores: princípios, técnicas
-e ferramentas.** 2. ed. São Paulo: Pearson Addison Wesley, 2008. (Capítulos 2, 3, 4,
-5 e 6 — em especial o capítulo 5, "Tradução Dirigida por Sintaxe", base da gramática
-de atributos usada neste trabalho.)
+AHO, A. V.; LAM, M. S.; SETHI, R.; ULLMAN, J. D. **Compiladores: princípios, técnicas e
+ferramentas.** 2. ed. São Paulo: Pearson Addison Wesley, 2008. (Capítulos 2, 3, 4, 5 e
+6 — em especial o capítulo 4, "Análise Sintática" (LR/LALR), e o capítulo 5, "Tradução
+Dirigida por Sintaxe", base da gramática de atributos usada neste trabalho.)
 
-KNUTH, D. E. Semantics of Context-Free Languages. **Mathematical Systems Theory**,
-v. 2, n. 2, p. 127–145, 1968. (Artigo que introduziu o conceito de gramática de
-atributos e a distinção entre atributos sintetizados e herdados.)
+KNUTH, D. E. Semantics of Context-Free Languages. **Mathematical Systems Theory**, v. 2,
+n. 2, p. 127–145, 1968. (Artigo que introduziu o conceito de gramática de atributos e a
+distinção entre atributos sintetizados e herdados.)
 
 LOUDEN, K. C. **Compiladores: princípios e práticas.** São Paulo: Pioneira Thomson
-Learning, 2004. (Capítulo 4 — análise descendente recursiva e recuperação de erros em
-modo pânico; capítulo 6 — análise semântica e tabela de símbolos.)
+Learning, 2004. (Capítulo 5 — análise sintática ascendente e uso do Yacc; capítulo 6 —
+análise semântica e tabela de símbolos.)
 
-DELAMARO, M. E. **Como construir um compilador utilizando ferramentas Java.** São
-Paulo: Novatec, 2004.
+DELAMARO, M. E. **Como construir um compilador utilizando ferramentas Java.** São Paulo:
+Novatec, 2004.
 
 COOPER, K. D.; TORCZON, L. **Engineering a Compiler.** 2. ed. Burlington: Morgan
-Kaufmann, 2011. (Capítulo 4 — "Context-Sensitive Analysis", com exemplos de
-verificação de tipos por gramáticas de atributos.)
+Kaufmann, 2011. (Capítulo 4 — "Context-Sensitive Analysis", com exemplos de verificação
+de tipos por gramáticas de atributos.)
 
 GRUNE, D.; VAN REEUWIJK, K.; BAL, H. E.; JACOBS, C. J. H.; LANGENDOEN, K. **Modern
 Compiler Design.** 2. ed. New York: Springer, 2012. (Capítulo 3 — avaliação de
 atributos.)
 
 LEVINE, J. **flex & bison: Text Processing Tools.** Sebastopol: O'Reilly Media, 2009.
+(Referência principal para a escrita de `trab_1.y`: `%union`, `%type`, precedência de
+operadores e recuperação de erros com o token `error`.)
+
+DONNELLY, C.; STALLMAN, R. **Bison — The Yacc-compatible Parser Generator.** Free
+Software Foundation. Disponível em: <https://www.gnu.org/software/bison/manual/>.
+Acesso em: 1 dez. 2026.
 
 PAXSON, V. et al. **Lexical Analysis with Flex — Manual do usuário.** Disponível em:
-<https://westes.github.io/flex/manual/>. Acesso em: 30 nov. 2026.
+<https://westes.github.io/flex/manual/>. Acesso em: 1 dez. 2026.
 
 MASCARENHAS, J. D. **Compiladores para humanos: análise léxica, sintática e
 semântica.** Disponível em:
-<https://johnidm.gitbooks.io/compiladores-para-humanos/content/>.
-Acesso em: 30 nov. 2026.
+<https://johnidm.gitbooks.io/compiladores-para-humanos/content/>. Acesso em: 1 dez. 2026.
 
 SPITERI STAINES, A. **Compiler Construction — CSA2201 Lecture Notes.** University of
 Malta. Disponível em: <http://www.cs.um.edu.mt/~sspi3/CSA2201_Lecture-2012.pdf>.
-Acesso em: 30 nov. 2026.
+Acesso em: 1 dez. 2026.
 
 MISHRA, B. **Lex and Yacc Tutorial.** IIT Kharagpur. Disponível em:
-<https://cse.iitkgp.ac.in/~bivasm/notes/LexAndYaccTutorial.pdf>.
-Acesso em: 30 nov. 2026.
+<https://cse.iitkgp.ac.in/~bivasm/notes/LexAndYaccTutorial.pdf>. Acesso em: 1 dez. 2026.

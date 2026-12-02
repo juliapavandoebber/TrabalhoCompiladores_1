@@ -1,5 +1,11 @@
 # Trabalho 2 — Análise Léxica e Sintática (linguagem Pakao)
 
+> **Nota:** este documento descreve o software **como ele foi entregue no Trabalho 2**,
+> quando o analisador sintático era um parser descendente recursivo escrito à mão
+> (`parser.c`). No Trabalho 3 esse parser foi substituído por um analisador gerado
+> com o **yacc (bison)** a partir de `trab_1.y`. Todas as alterações estão descritas
+> em `RELATORIO_TRABALHO3.md`, que é o relatório vigente do projeto.
+
 ## 1. Visão geral
 
 O Trabalho 1 entregou apenas a fase léxica: um scanner Flex que reconhecia tokens e

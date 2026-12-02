@@ -1,23 +1,41 @@
+/* fonte2.txt - programa da linguagem Pakao propositalmente incorreto.
+   Contem os tres tipos de erro: lexicos, sintaticos e semanticos. */
+
+int dobro(int n) {
+    return n * 2;
+}
+
+// Erro semantico: funcao declarada como float e sem comando return
+float semRetorno(int a, int b) {
+    int parcial = a + b;
+}
+
 int main() {
     int valor = 10;
+    float taxa;
+    string nome = "ana";
 
-    @valor = 20;
-
-    string texto = "Oi ;
-
-    int 123variavel = 5;
-
+    // ---------- erros semanticos ----------
     int valor = 99;
+    resultado = valor + 1;
+    write(taxa);
+    valor = nome;
+    valor = valor / 0;
+    valor = dobro(valor, 3);
+    valor = dobro(nome);
+    somar(valor, 2);
+    break;
 
-    resultado = valor + texto;
+    // ---------- erros lexicos ----------
+    valor = 10 @ 2;
+    int 123contador = 5;
+    string texto = "Oi ;
+    valor = 1;
 
-    soma(valor, 10);
+    // ---------- erros sintaticos ----------
+    valor = valor + ;
 
-    if (valor > 5 {
-        valor = 50;
-    }
-
-    while valor < 100) {
+    while (valor < 100) {
         valor = valor + 1
     }
 
