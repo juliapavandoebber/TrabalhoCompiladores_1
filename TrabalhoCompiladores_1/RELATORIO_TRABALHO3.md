@@ -105,9 +105,21 @@ que podem ser avaliadas em uma só varredura da esquerda para a direita.
 | `fonte1.txt` | Programa-exemplo **correto** (sem nenhum erro) |
 | `fonte2.txt` | Programa-exemplo **incorreto** (erros léxicos, sintáticos e semânticos) |
 | `trab_1.output` | Relatório do bison: gramática numerada, autômato LALR e **0 conflitos** |
+| `RELATORIO_TRABALHO3.md` | Este relatório |
+| `DOCUMENTACAO_TRABALHO2.md` | Relatório do Trabalho 2, mantido como registro histórico |
 
 Arquivos gerados automaticamente: `trab_1.tab.c`, `trab_1.tab.h` (bison), `lex.yy.c`
 (flex), `a.exe` (gcc), `saida_*.txt` e `arvores_*.txt` (execução).
+
+**Alterações na organização do projeto no Trabalho 3:**
+
+| Arquivo | O que aconteceu |
+|---|---|
+| `parser.c` / `parser.h` | **removidos** — o parser descendente recursivo deu lugar a `trab_1.y` |
+| `main.c` | **criado** — o `main()` saiu de dentro de `trab_1.l`, que ficou só com o léxico |
+| `lexico.h` / `sintatico.h` | **criados** — interfaces públicas das duas fases, antes implícitas |
+| `trab_1.y`, `compilar.bat` | **criados** |
+| `teste.txt`, `teste2.txt`, `saida_teste.txt`, `saida_teste2.txt`, `arvores_teste2.txt` | **removidos** — fontes de teste e saídas dos Trabalhos 1 e 2, substituídos por `fonte1.txt` e `fonte2.txt`, que são os exigidos pela especificação |
 
 ### 1.3 Como compilar e executar
 
