@@ -1,0 +1,447 @@
+=========== TABELA 1: TOKENS RECONHECIDOS ===========
+Lexema                    | Token                | Linha  | Coluna
+--------------------------+----------------------+--------+--------
+import                    | TK_RESERVADA         | 10     | 1     
+biblioteca                | TK_IDENTIFICADOR     | 10     | 8     
+;                         | TK_PONTUACAO         | 10     | 18    
+int                       | TK_RESERVADA         | 13     | 1     
+dobro                     | TK_IDENTIFICADOR     | 13     | 5     
+(                         | TK_PARENTESES        | 13     | 10    
+int                       | TK_RESERVADA         | 13     | 11    
+n                         | TK_IDENTIFICADOR     | 13     | 15    
+)                         | TK_PARENTESES        | 13     | 16    
+{                         | TK_CHAVES            | 13     | 18    
+return                    | TK_RESERVADA         | 14     | 5     
+n                         | TK_IDENTIFICADOR     | 14     | 12    
+*                         | TK_OP_ARITMETICO     | 14     | 14    
+2                         | TK_INTEIRO           | 14     | 16    
+;                         | TK_PONTUACAO         | 14     | 17    
+}                         | TK_CHAVES            | 15     | 1     
+float                     | TK_RESERVADA         | 20     | 1     
+dobro                     | TK_IDENTIFICADOR     | 20     | 7     
+(                         | TK_PARENTESES        | 20     | 12    
+)                         | TK_PARENTESES        | 20     | 13    
+{                         | TK_CHAVES            | 20     | 15    
+return                    | TK_RESERVADA         | 21     | 5     
+2.0                       | TK_FLOAT             | 21     | 12    
+;                         | TK_PONTUACAO         | 21     | 15    
+}                         | TK_CHAVES            | 22     | 1     
+int                       | TK_RESERVADA         | 25     | 1     
+soma                      | TK_IDENTIFICADOR     | 25     | 5     
+(                         | TK_PARENTESES        | 25     | 9     
+int                       | TK_RESERVADA         | 25     | 10    
+a                         | TK_IDENTIFICADOR     | 25     | 14    
+,                         | TK_PONTUACAO         | 25     | 15    
+int                       | TK_RESERVADA         | 25     | 17    
+a                         | TK_IDENTIFICADOR     | 25     | 21    
+)                         | TK_PARENTESES        | 25     | 22    
+{                         | TK_CHAVES            | 25     | 24    
+return                    | TK_RESERVADA         | 26     | 5     
+a                         | TK_IDENTIFICADOR     | 26     | 12    
+;                         | TK_PONTUACAO         | 26     | 13    
+}                         | TK_CHAVES            | 27     | 1     
+int                       | TK_RESERVADA         | 30     | 1     
+tamanho                   | TK_IDENTIFICADOR     | 30     | 5     
+(                         | TK_PARENTESES        | 30     | 12    
+void                      | TK_RESERVADA         | 30     | 13    
+x                         | TK_IDENTIFICADOR     | 30     | 18    
+)                         | TK_PARENTESES        | 30     | 19    
+{                         | TK_CHAVES            | 30     | 21    
+return                    | TK_RESERVADA         | 31     | 5     
+1                         | TK_INTEIRO           | 31     | 12    
+;                         | TK_PONTUACAO         | 31     | 13    
+}                         | TK_CHAVES            | 32     | 1     
+float                     | TK_RESERVADA         | 35     | 1     
+semRetorno                | TK_IDENTIFICADOR     | 35     | 7     
+(                         | TK_PARENTESES        | 35     | 17    
+int                       | TK_RESERVADA         | 35     | 18    
+a                         | TK_IDENTIFICADOR     | 35     | 22    
+,                         | TK_PONTUACAO         | 35     | 23    
+int                       | TK_RESERVADA         | 35     | 25    
+b                         | TK_IDENTIFICADOR     | 35     | 29    
+)                         | TK_PARENTESES        | 35     | 30    
+{                         | TK_CHAVES            | 35     | 32    
+int                       | TK_RESERVADA         | 36     | 5     
+parcial                   | TK_IDENTIFICADOR     | 36     | 9     
+=                         | TK_OP_ATRIBUICAO     | 36     | 17    
+a                         | TK_IDENTIFICADOR     | 36     | 19    
++                         | TK_OP_ARITMETICO     | 36     | 21    
+b                         | TK_IDENTIFICADOR     | 36     | 23    
+;                         | TK_PONTUACAO         | 36     | 24    
+}                         | TK_CHAVES            | 37     | 1     
+void                      | TK_RESERVADA         | 40     | 1     
+semValor                  | TK_IDENTIFICADOR     | 40     | 6     
+(                         | TK_PARENTESES        | 40     | 14    
+)                         | TK_PARENTESES        | 40     | 15    
+{                         | TK_CHAVES            | 40     | 17    
+return                    | TK_RESERVADA         | 41     | 5     
+0                         | TK_INTEIRO           | 41     | 12    
+;                         | TK_PONTUACAO         | 41     | 13    
+}                         | TK_CHAVES            | 42     | 1     
+int                       | TK_RESERVADA         | 45     | 1     
+semExpressao              | TK_IDENTIFICADOR     | 45     | 5     
+(                         | TK_PARENTESES        | 45     | 17    
+)                         | TK_PARENTESES        | 45     | 18    
+{                         | TK_CHAVES            | 45     | 20    
+return                    | TK_RESERVADA         | 46     | 5     
+;                         | TK_PONTUACAO         | 46     | 11    
+}                         | TK_CHAVES            | 47     | 1     
+int                       | TK_RESERVADA         | 50     | 1     
+tipoErrado                | TK_IDENTIFICADOR     | 50     | 5     
+(                         | TK_PARENTESES        | 50     | 15    
+)                         | TK_PARENTESES        | 50     | 16    
+{                         | TK_CHAVES            | 50     | 18    
+return                    | TK_RESERVADA         | 51     | 5     
+"texto"                   | TK_STRING            | 51     | 12    
+;                         | TK_PONTUACAO         | 51     | 19    
+}                         | TK_CHAVES            | 52     | 1     
+void                      | TK_RESERVADA         | 55     | 1     
+imprimir                  | TK_IDENTIFICADOR     | 55     | 6     
+(                         | TK_PARENTESES        | 55     | 14    
+int                       | TK_RESERVADA         | 55     | 15    
+n                         | TK_IDENTIFICADOR     | 55     | 19    
+)                         | TK_PARENTESES        | 55     | 20    
+{                         | TK_CHAVES            | 55     | 22    
+write                     | TK_RESERVADA         | 56     | 5     
+(                         | TK_PARENTESES        | 56     | 10    
+n                         | TK_IDENTIFICADOR     | 56     | 11    
+)                         | TK_PARENTESES        | 56     | 12    
+;                         | TK_PONTUACAO         | 56     | 13    
+}                         | TK_CHAVES            | 57     | 1     
+int                       | TK_RESERVADA         | 59     | 1     
+main                      | TK_IDENTIFICADOR     | 59     | 5     
+(                         | TK_PARENTESES        | 59     | 9     
+)                         | TK_PARENTESES        | 59     | 10    
+{                         | TK_CHAVES            | 59     | 12    
+int                       | TK_RESERVADA         | 61     | 5     
+valor                     | TK_IDENTIFICADOR     | 61     | 9     
+=                         | TK_OP_ATRIBUICAO     | 61     | 15    
+10                        | TK_INTEIRO           | 61     | 17    
+;                         | TK_PONTUACAO         | 61     | 19    
+float                     | TK_RESERVADA         | 62     | 5     
+media                     | TK_IDENTIFICADOR     | 62     | 11    
+=                         | TK_OP_ATRIBUICAO     | 62     | 17    
+2.5                       | TK_FLOAT             | 62     | 19    
+;                         | TK_PONTUACAO         | 62     | 22    
+float                     | TK_RESERVADA         | 63     | 5     
+taxa                      | TK_IDENTIFICADOR     | 63     | 11    
+;                         | TK_PONTUACAO         | 63     | 15    
+int                       | TK_RESERVADA         | 64     | 5     
+cont                      | TK_IDENTIFICADOR     | 64     | 9     
+;                         | TK_PONTUACAO         | 64     | 13    
+string                    | TK_RESERVADA         | 65     | 5     
+nome                      | TK_IDENTIFICADOR     | 65     | 12    
+=                         | TK_OP_ATRIBUICAO     | 65     | 17    
+"ana"                     | TK_STRING            | 65     | 19    
+;                         | TK_PONTUACAO         | 65     | 24    
+int                       | TK_RESERVADA         | 66     | 5     
+naoUsada                  | TK_IDENTIFICADOR     | 66     | 9     
+=                         | TK_OP_ATRIBUICAO     | 66     | 18    
+7                         | TK_INTEIRO           | 66     | 20    
+;                         | TK_PONTUACAO         | 66     | 21    
+int                       | TK_RESERVADA         | 69     | 5     
+valor                     | TK_IDENTIFICADOR     | 69     | 9     
+=                         | TK_OP_ATRIBUICAO     | 69     | 15    
+99                        | TK_INTEIRO           | 69     | 17    
+;                         | TK_PONTUACAO         | 69     | 19    
+int                       | TK_RESERVADA         | 72     | 5     
+valor                     | TK_IDENTIFICADOR     | 72     | 9     
+;                         | TK_PONTUACAO         | 72     | 14    
+void                      | TK_RESERVADA         | 75     | 5     
+vazia                     | TK_IDENTIFICADOR     | 75     | 10    
+;                         | TK_PONTUACAO         | 75     | 15    
+void                      | TK_RESERVADA         | 79     | 5     
+vazia2                    | TK_IDENTIFICADOR     | 79     | 10    
+=                         | TK_OP_ATRIBUICAO     | 79     | 17    
+0                         | TK_INTEIRO           | 79     | 19    
+;                         | TK_PONTUACAO         | 79     | 20    
+resultado                 | TK_IDENTIFICADOR     | 84     | 5     
+=                         | TK_OP_ATRIBUICAO     | 84     | 15    
+valor                     | TK_IDENTIFICADOR     | 84     | 17    
++                         | TK_OP_ARITMETICO     | 84     | 23    
+1                         | TK_INTEIRO           | 84     | 25    
+;                         | TK_PONTUACAO         | 84     | 26    
+valor                     | TK_IDENTIFICADOR     | 87     | 5     
+=                         | TK_OP_ATRIBUICAO     | 87     | 11    
+desconhecido              | TK_IDENTIFICADOR     | 87     | 13    
++                         | TK_OP_ARITMETICO     | 87     | 26    
+1                         | TK_INTEIRO           | 87     | 28    
+;                         | TK_PONTUACAO         | 87     | 29    
+read                      | TK_RESERVADA         | 90     | 5     
+(                         | TK_PARENTESES        | 90     | 9     
+fantasma                  | TK_IDENTIFICADOR     | 90     | 10    
+)                         | TK_PARENTESES        | 90     | 18    
+;                         | TK_PONTUACAO         | 90     | 19    
+write                     | TK_RESERVADA         | 95     | 5     
+(                         | TK_PARENTESES        | 95     | 10    
+taxa                      | TK_IDENTIFICADOR     | 95     | 11    
+)                         | TK_PARENTESES        | 95     | 15    
+;                         | TK_PONTUACAO         | 95     | 16    
+cont                      | TK_IDENTIFICADOR     | 98     | 5     
++=                        | TK_OP_ATRIBUICAO     | 98     | 10    
+1                         | TK_INTEIRO           | 98     | 13    
+;                         | TK_PONTUACAO         | 98     | 14    
+valor                     | TK_IDENTIFICADOR     | 103    | 5     
+=                         | TK_OP_ATRIBUICAO     | 103    | 11    
+nome                      | TK_IDENTIFICADOR     | 103    | 13    
+;                         | TK_PONTUACAO         | 103    | 17    
+int                       | TK_RESERVADA         | 106    | 5     
+quantidade                | TK_IDENTIFICADOR     | 106    | 9     
+=                         | TK_OP_ATRIBUICAO     | 106    | 20    
+"dez"                     | TK_STRING            | 106    | 22    
+;                         | TK_PONTUACAO         | 106    | 27    
+valor                     | TK_IDENTIFICADOR     | 111    | 5     
+=                         | TK_OP_ATRIBUICAO     | 111    | 11    
+valor                     | TK_IDENTIFICADOR     | 111    | 13    
+/                         | TK_OP_ARITMETICO     | 111    | 19    
+0                         | TK_INTEIRO           | 111    | 21    
+;                         | TK_PONTUACAO         | 111    | 22    
+valor                     | TK_IDENTIFICADOR     | 114    | 5     
+=                         | TK_OP_ATRIBUICAO     | 114    | 11    
+100                       | TK_INTEIRO           | 114    | 13    
+/                         | TK_OP_ARITMETICO     | 114    | 17    
+(                         | TK_PARENTESES        | 114    | 19    
+5                         | TK_INTEIRO           | 114    | 20    
+-                         | TK_OP_ARITMETICO     | 114    | 22    
+5                         | TK_INTEIRO           | 114    | 24    
+)                         | TK_PARENTESES        | 114    | 25    
+;                         | TK_PONTUACAO         | 114    | 26    
+valor                     | TK_IDENTIFICADOR     | 119    | 5     
+=                         | TK_OP_ATRIBUICAO     | 119    | 11    
+nome                      | TK_IDENTIFICADOR     | 119    | 13    
+*                         | TK_OP_ARITMETICO     | 119    | 18    
+2                         | TK_INTEIRO           | 119    | 20    
+;                         | TK_PONTUACAO         | 119    | 21    
+if                        | TK_RESERVADA         | 122    | 5     
+(                         | TK_PARENTESES        | 122    | 8     
+nome                      | TK_IDENTIFICADOR     | 122    | 9     
+<                         | TK_OP_RELACIONAL     | 122    | 14    
+2                         | TK_INTEIRO           | 122    | 16    
+)                         | TK_PARENTESES        | 122    | 17    
+{                         | TK_CHAVES            | 122    | 19    
+valor                     | TK_IDENTIFICADOR     | 123    | 9     
+=                         | TK_OP_ATRIBUICAO     | 123    | 15    
+1                         | TK_INTEIRO           | 123    | 17    
+;                         | TK_PONTUACAO         | 123    | 18    
+}                         | TK_CHAVES            | 124    | 5     
+if                        | TK_RESERVADA         | 127    | 5     
+(                         | TK_PARENTESES        | 127    | 8     
+nome                      | TK_IDENTIFICADOR     | 127    | 9     
+)                         | TK_PARENTESES        | 127    | 13    
+{                         | TK_CHAVES            | 127    | 15    
+valor                     | TK_IDENTIFICADOR     | 128    | 9     
+=                         | TK_OP_ATRIBUICAO     | 128    | 15    
+2                         | TK_INTEIRO           | 128    | 17    
+;                         | TK_PONTUACAO         | 128    | 18    
+}                         | TK_CHAVES            | 129    | 5     
+valor                     | TK_IDENTIFICADOR     | 132    | 5     
+=                         | TK_OP_ATRIBUICAO     | 132    | 11    
+nome                      | TK_IDENTIFICADOR     | 132    | 13    
+&&                        | TK_OP_LOGICO         | 132    | 18    
+1                         | TK_INTEIRO           | 132    | 21    
+;                         | TK_PONTUACAO         | 132    | 22    
+valor                     | TK_IDENTIFICADOR     | 135    | 5     
+=                         | TK_OP_ATRIBUICAO     | 135    | 11    
+!                         | TK_OP_LOGICO         | 135    | 13    
+nome                      | TK_IDENTIFICADOR     | 135    | 14    
+;                         | TK_PONTUACAO         | 135    | 18    
+valor                     | TK_IDENTIFICADOR     | 138    | 5     
+=                         | TK_OP_ATRIBUICAO     | 138    | 11    
+media                     | TK_IDENTIFICADOR     | 138    | 13    
+&                         | TK_OP_BITWISE        | 138    | 19    
+1                         | TK_INTEIRO           | 138    | 21    
+;                         | TK_PONTUACAO         | 138    | 22    
+valor                     | TK_IDENTIFICADOR     | 141    | 5     
+=                         | TK_OP_ATRIBUICAO     | 141    | 11    
+~                         | TK_OP_BITWISE        | 141    | 13    
+media                     | TK_IDENTIFICADOR     | 141    | 14    
+;                         | TK_PONTUACAO         | 141    | 19    
+valor                     | TK_IDENTIFICADOR     | 146    | 5     
+=                         | TK_OP_ATRIBUICAO     | 146    | 11    
+dobro                     | TK_IDENTIFICADOR     | 146    | 13    
++                         | TK_OP_ARITMETICO     | 146    | 19    
+1                         | TK_INTEIRO           | 146    | 21    
+;                         | TK_PONTUACAO         | 146    | 22    
+dobro                     | TK_IDENTIFICADOR     | 149    | 5     
+=                         | TK_OP_ATRIBUICAO     | 149    | 11    
+5                         | TK_INTEIRO           | 149    | 13    
+;                         | TK_PONTUACAO         | 149    | 14    
+valor                     | TK_IDENTIFICADOR     | 152    | 5     
+(                         | TK_PARENTESES        | 152    | 10    
+1                         | TK_INTEIRO           | 152    | 11    
+)                         | TK_PARENTESES        | 152    | 12    
+;                         | TK_PONTUACAO         | 152    | 13    
+somar                     | TK_IDENTIFICADOR     | 157    | 5     
+(                         | TK_PARENTESES        | 157    | 10    
+valor                     | TK_IDENTIFICADOR     | 157    | 11    
+,                         | TK_PONTUACAO         | 157    | 16    
+2                         | TK_INTEIRO           | 157    | 18    
+)                         | TK_PARENTESES        | 157    | 19    
+;                         | TK_PONTUACAO         | 157    | 20    
+valor                     | TK_IDENTIFICADOR     | 160    | 5     
+=                         | TK_OP_ATRIBUICAO     | 160    | 11    
+dobro                     | TK_IDENTIFICADOR     | 160    | 13    
+(                         | TK_PARENTESES        | 160    | 18    
+valor                     | TK_IDENTIFICADOR     | 160    | 19    
+,                         | TK_PONTUACAO         | 160    | 24    
+3                         | TK_INTEIRO           | 160    | 26    
+)                         | TK_PARENTESES        | 160    | 27    
+;                         | TK_PONTUACAO         | 160    | 28    
+valor                     | TK_IDENTIFICADOR     | 163    | 5     
+=                         | TK_OP_ATRIBUICAO     | 163    | 11    
+dobro                     | TK_IDENTIFICADOR     | 163    | 13    
+(                         | TK_PARENTESES        | 163    | 18    
+nome                      | TK_IDENTIFICADOR     | 163    | 19    
+)                         | TK_PARENTESES        | 163    | 23    
+;                         | TK_PONTUACAO         | 163    | 24    
+valor                     | TK_IDENTIFICADOR     | 168    | 5     
+=                         | TK_OP_ATRIBUICAO     | 168    | 11    
+imprimir                  | TK_IDENTIFICADOR     | 168    | 13    
+(                         | TK_PARENTESES        | 168    | 21    
+valor                     | TK_IDENTIFICADOR     | 168    | 22    
+)                         | TK_PARENTESES        | 168    | 27    
+;                         | TK_PONTUACAO         | 168    | 28    
+write                     | TK_RESERVADA         | 171    | 5     
+(                         | TK_PARENTESES        | 171    | 10    
+imprimir                  | TK_IDENTIFICADOR     | 171    | 11    
+(                         | TK_PARENTESES        | 171    | 19    
+valor                     | TK_IDENTIFICADOR     | 171    | 20    
+)                         | TK_PARENTESES        | 171    | 25    
+)                         | TK_PARENTESES        | 171    | 26    
+;                         | TK_PONTUACAO         | 171    | 27    
+break                     | TK_RESERVADA         | 176    | 5     
+;                         | TK_PONTUACAO         | 176    | 10    
+valor                     | TK_IDENTIFICADOR     | 179    | 5     
+=                         | TK_OP_ATRIBUICAO     | 179    | 11    
+soma                      | TK_IDENTIFICADOR     | 179    | 13    
+(                         | TK_PARENTESES        | 179    | 17    
+1                         | TK_INTEIRO           | 179    | 18    
+,                         | TK_PONTUACAO         | 179    | 19    
+2                         | TK_INTEIRO           | 179    | 21    
+)                         | TK_PARENTESES        | 179    | 22    
+;                         | TK_PONTUACAO         | 179    | 23    
+media                     | TK_IDENTIFICADOR     | 180    | 5     
+=                         | TK_OP_ATRIBUICAO     | 180    | 11    
+semRetorno                | TK_IDENTIFICADOR     | 180    | 13    
+(                         | TK_PARENTESES        | 180    | 23    
+1                         | TK_INTEIRO           | 180    | 24    
+,                         | TK_PONTUACAO         | 180    | 25    
+2                         | TK_INTEIRO           | 180    | 27    
+)                         | TK_PARENTESES        | 180    | 28    
+;                         | TK_PONTUACAO         | 180    | 29    
+valor                     | TK_IDENTIFICADOR     | 181    | 5     
+=                         | TK_OP_ATRIBUICAO     | 181    | 11    
+semExpressao              | TK_IDENTIFICADOR     | 181    | 13    
+(                         | TK_PARENTESES        | 181    | 25    
+)                         | TK_PARENTESES        | 181    | 26    
+;                         | TK_PONTUACAO         | 181    | 27    
+valor                     | TK_IDENTIFICADOR     | 182    | 5     
+=                         | TK_OP_ATRIBUICAO     | 182    | 11    
+tipoErrado                | TK_IDENTIFICADOR     | 182    | 13    
+(                         | TK_PARENTESES        | 182    | 23    
+)                         | TK_PARENTESES        | 182    | 24    
+;                         | TK_PONTUACAO         | 182    | 25    
+semValor                  | TK_IDENTIFICADOR     | 183    | 5     
+(                         | TK_PARENTESES        | 183    | 13    
+)                         | TK_PARENTESES        | 183    | 14    
+;                         | TK_PONTUACAO         | 183    | 15    
+return                    | TK_RESERVADA         | 185    | 5     
+0                         | TK_INTEIRO           | 185    | 12    
+;                         | TK_PONTUACAO         | 185    | 13    
+}                         | TK_CHAVES            | 186    | 1     
+
+=========== TABELA 3: ERROS LEXICOS ===========
+Lexema               | Motivo                       | Linha  | Coluna
+---------------------+------------------------------+--------+--------
+(nenhum erro lexico encontrado)
+
+=========== TABELA 2: TABELA DE SIMBOLOS ===========
+Nome             | Categoria  | Tipo       | Escopo     | Linha | Inic. | Ocorrencias | Parametros          
+-----------------+------------+------------+------------+-------+-------+-------------+---------------------
+dobro            | funcao     | int        | global     | 13    | -     | 2           | int                 
+n                | parametro  | int        | dobro      | 13    | sim   | 1           | -                   
+soma             | funcao     | int        | global     | 25    | -     | 1           | int, int            
+a                | parametro  | int        | soma       | 25    | sim   | 1           | -                   
+tamanho          | funcao     | int        | global     | 30    | -     | 0           | void                
+x                | parametro  | void       | tamanho    | 30    | sim   | 0           | -                   
+semRetorno       | funcao     | float      | global     | 35    | -     | 1           | int, int            
+a                | parametro  | int        | semRetorno | 35    | sim   | 1           | -                   
+b                | parametro  | int        | semRetorno | 35    | sim   | 1           | -                   
+parcial          | variavel   | int        | semRetorno | 36    | sim   | 0           | -                   
+semValor         | funcao     | void       | global     | 40    | -     | 1           | (vazio)             
+semExpressao     | funcao     | int        | global     | 45    | -     | 1           | (vazio)             
+tipoErrado       | funcao     | int        | global     | 50    | -     | 1           | (vazio)             
+imprimir         | funcao     | void       | global     | 55    | -     | 2           | int                 
+n                | parametro  | int        | imprimir   | 55    | sim   | 1           | -                   
+main             | funcao     | int        | global     | 59    | -     | 0           | (vazio)             
+valor            | variavel   | int        | main       | 61    | sim   | 24          | -                   
+media            | variavel   | float      | main       | 62    | sim   | 3           | -                   
+taxa             | variavel   | float      | main       | 63    | nao   | 1           | -                   
+cont             | variavel   | int        | main       | 64    | sim   | 1           | -                   
+nome             | variavel   | string     | main       | 65    | sim   | 7           | -                   
+naoUsada         | variavel   | int        | main       | 66    | sim   | 0           | -                   
+vazia            | variavel   | void       | main       | 75    | nao   | 0           | -                   
+vazia2           | variavel   | void       | main       | 79    | sim   | 0           | -                   
+quantidade       | variavel   | int        | main       | 106   | sim   | 0           | -                   
+
+=========== ANALISE SINTATICA ===========
+Nenhum erro sintatico encontrado.
+
+=========== ANALISE SEMANTICA ===========
+Foram encontrados 39 erro(s) semantico(s):
+Erro semantico [Redeclaracao de funcao] (L:20): 'dobro' ja foi declarado na linha 13
+Erro semantico [Redeclaracao de parametro] (L:25): o parametro 'a' aparece duas vezes na funcao 'soma'
+Erro semantico [Tipo invalido em parametro] (L:30): o parametro 'x' nao pode ser do tipo void
+Erro semantico [Funcao sem retorno] (L:35): funcao 'semRetorno' e do tipo 'float' mas nao possui comando return
+Erro semantico [Tipo de retorno incompativel] (L:41): funcao 'semValor' e do tipo void e nao pode retornar um valor
+Erro semantico [Tipo de retorno incompativel] (L:46): funcao 'semExpressao' deve retornar um valor do tipo 'int'
+Erro semantico [Tipo de retorno incompativel] (L:51): funcao 'tipoErrado' deve retornar 'int', mas a expressao e do tipo 'string'
+Erro semantico [Redeclaracao de variavel] (L:69): 'valor' ja foi declarado na linha 61
+Erro semantico [Redeclaracao de variavel] (L:72): 'valor' ja foi declarado na linha 61
+Erro semantico [Tipo invalido em declaracao] (L:75): a variavel 'vazia' nao pode ser do tipo void
+Erro semantico [Tipo invalido em declaracao] (L:79): a variavel 'vazia2' nao pode ser do tipo void
+Erro semantico [Tipo incompativel em atribuicao] (L:79): nao e possivel atribuir valor do tipo 'int' a 'vazia2', do tipo 'void'
+Erro semantico [Variavel nao declarada] (L:84): identificador 'resultado' usado sem declaracao previa
+Erro semantico [Variavel nao declarada] (L:87): identificador 'desconhecido' usado sem declaracao previa
+Erro semantico [Variavel nao declarada] (L:90): 'fantasma' nao e uma variavel valida para leitura
+Erro semantico [Variavel nao inicializada] (L:95): 'taxa' e lido antes de receber um valor
+Erro semantico [Variavel nao inicializada] (L:98): 'cont' e usado no operador '+=' antes de receber um valor
+Erro semantico [Tipo incompativel em atribuicao] (L:103): nao e possivel atribuir valor do tipo 'string' a 'valor', do tipo 'int'
+Erro semantico [Tipo incompativel em atribuicao] (L:106): nao e possivel atribuir valor do tipo 'string' a 'quantidade', do tipo 'int'
+Erro semantico [Divisao por zero] (L:111): o divisor da expressao e a constante zero
+Erro semantico [Divisao por zero] (L:114): o divisor da expressao e a constante zero
+Erro semantico [Tipo incompativel em operacao aritmetica] (L:119): operador '*' nao se aplica aos tipos 'string' e 'int'
+Erro semantico [Tipo incompativel em comparacao] (L:122): operador '<' nao pode comparar os tipos 'string' e 'int'
+Erro semantico [Condicao invalida] (L:127): a condicao do 'if' e do tipo 'string' e nao pode ser avaliada como logica
+Erro semantico [Tipo incompativel em expressao logica] (L:132): operador '&&' nao se aplica aos tipos 'string' e 'int'
+Erro semantico [Tipo incompativel em expressao logica] (L:135): operador '!' nao se aplica ao tipo 'string'
+Erro semantico [Tipo incompativel em operacao bit a bit] (L:138): operador '&' exige operandos inteiros, recebeu 'float' e 'int'
+Erro semantico [Tipo incompativel em operacao bit a bit] (L:141): operador '~' exige operandos inteiros, recebeu 'int' e 'float'
+Erro semantico [Uso indevido de funcao] (L:146): 'dobro' e uma funcao e precisa ser chamada com '()'
+Erro semantico [Destino invalido em atribuicao] (L:149): 'dobro' e uma funcao e nao pode receber um valor
+Erro semantico [Identificador nao e funcao] (L:152): 'valor' foi declarado como variavel do tipo 'int' e nao pode ser chamado
+Erro semantico [Funcao nao declarada] (L:157): funcao 'somar' nao foi declarada
+Erro semantico [Numero de argumentos incompativel] (L:160): funcao 'dobro' espera 1 argumento(s), mas recebeu 2
+Erro semantico [Tipo de argumento incompativel] (L:163): argumento 1 de 'dobro' espera tipo 'int', mas recebeu 'string'
+Erro semantico [Uso de valor void] (L:168): o resultado de uma funcao void nao pode ser usado em expressao
+Erro semantico [Tipo incompativel em atribuicao] (L:168): nao e possivel atribuir valor do tipo 'void' a 'valor', do tipo 'int'
+Erro semantico [Uso de valor void] (L:171): o resultado de uma funcao void nao pode ser usado em expressao
+Erro semantico [Argumento invalido em write] (L:171): nao e possivel escrever um valor do tipo void
+Erro semantico [Comando break fora de laco] (L:176): 'break' so pode aparecer dentro de while, for ou do-while
+
+7 aviso(s) semantico(s):
+Aviso semantico [Identificador declarado e nao utilizado] (L:30): 'tamanho' foi declarado no escopo 'global' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:30): 'x' foi declarado no escopo 'tamanho' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:36): 'parcial' foi declarado no escopo 'semRetorno' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:66): 'naoUsada' foi declarado no escopo 'main' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:75): 'vazia' foi declarado no escopo 'main' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:79): 'vazia2' foi declarado no escopo 'main' e nunca e usado
+Aviso semantico [Identificador declarado e nao utilizado] (L:106): 'quantidade' foi declarado no escopo 'main' e nunca e usado
+
+=========== RESUMO ===========
+Erros lexicos....: 0
+Erros sintaticos.: 0
+Erros semanticos.: 39
+Avisos...........: 7
+
+Arvore sintatica nao gerada (o codigo-fonte contem erros).

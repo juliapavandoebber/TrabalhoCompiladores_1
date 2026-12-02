@@ -1,0 +1,186 @@
+/* ===========================================================================
+   fonte3.txt - programa da linguagem Pakao escrito para testar APENAS a
+   analise semantica.
+
+   O arquivo nao possui nenhum erro lexico nem sintatico: todos os tokens sao
+   validos e todos os comandos seguem a gramatica. Cada comando abaixo esta
+   comentado com o erro semantico que ele deve provocar, cobrindo todas as
+   regras implementadas em semantica.c e nas acoes semanticas de trab_1.y.
+   =========================================================================== */
+import biblioteca;
+
+/* funcao correta, usada nos testes de chamada */
+int dobro(int n) {
+    return n * 2;
+}
+
+/* ERRO: Redeclaracao de funcao - 'dobro' ja foi declarado acima.
+   A redeclaracao e feita sem parametros para que a assinatura de 'dobro'
+   continue sendo a da primeira declaracao nos testes de chamada abaixo. */
+float dobro() {
+    return 2.0;
+}
+
+/* ERRO: Redeclaracao de parametro - 'a' aparece duas vezes na assinatura */
+int soma(int a, int a) {
+    return a;
+}
+
+/* ERRO: Tipo invalido em parametro - parametro nao pode ser do tipo void */
+int tamanho(void x) {
+    return 1;
+}
+
+/* ERRO: Funcao sem retorno - declarada float mas nao possui comando return */
+float semRetorno(int a, int b) {
+    int parcial = a + b;
+}
+
+/* ERRO: Tipo de retorno incompativel - funcao void nao pode retornar valor */
+void semValor() {
+    return 0;
+}
+
+/* ERRO: Tipo de retorno incompativel - funcao int precisa retornar um valor */
+int semExpressao() {
+    return;
+}
+
+/* ERRO: Tipo de retorno incompativel - string nao e compativel com int */
+int tipoErrado() {
+    return "texto";
+}
+
+/* funcao void correta, usada para testar o uso indevido de um valor void */
+void imprimir(int n) {
+    write(n);
+}
+
+int main() {
+    /* ---------- declaracoes ---------- */
+    int valor = 10;
+    float media = 2.5;
+    float taxa;            /* de proposito nunca recebe valor */
+    int cont;              /* de proposito nunca recebe valor */
+    string nome = "ana";
+    int naoUsada = 7;      /* AVISO: identificador declarado e nao utilizado */
+
+    /* ERRO: Redeclaracao de variavel - 'valor' ja foi declarado acima */
+    int valor = 99;
+
+    /* ERRO: Redeclaracao de variavel - agora na declaracao sem inicializacao */
+    int valor;
+
+    /* ERRO: Tipo invalido em declaracao - variavel nao pode ser do tipo void */
+    void vazia;
+
+    /* ERROS: Tipo invalido em declaracao (void) + Tipo incompativel em
+       atribuicao, agora na forma com inicializacao */
+    void vazia2 = 0;
+
+    /* ---------- regra "declarar antes de usar" ---------- */
+
+    /* ERRO: Variavel nao declarada - destino da atribuicao nao existe */
+    resultado = valor + 1;
+
+    /* ERRO: Variavel nao declarada - identificador lido na expressao */
+    valor = desconhecido + 1;
+
+    /* ERRO: Variavel nao declarada - argumento de read nao existe */
+    read(fantasma);
+
+    /* ---------- regra "inicializar antes de ler" ---------- */
+
+    /* ERRO: Variavel nao inicializada - 'taxa' e lida sem ter recebido valor */
+    write(taxa);
+
+    /* ERRO: Variavel nao inicializada - '+=' le 'cont' antes de escrever */
+    cont += 1;
+
+    /* ---------- compatibilidade de tipos na atribuicao ---------- */
+
+    /* ERRO: Tipo incompativel em atribuicao - string em destino int */
+    valor = nome;
+
+    /* ERRO: Tipo incompativel em atribuicao - na inicializacao da declaracao */
+    int quantidade = "dez";
+
+    /* ---------- divisao por zero (constantes dobradas) ---------- */
+
+    /* ERRO: Divisao por zero - divisor e a constante 0 */
+    valor = valor / 0;
+
+    /* ERRO: Divisao por zero - a constante (5 - 5) tambem vale 0 */
+    valor = 100 / (5 - 5);
+
+    /* ---------- regras de tipo das operacoes ---------- */
+
+    /* ERRO: Tipo incompativel em operacao aritmetica - string com int */
+    valor = nome * 2;
+
+    /* ERRO: Tipo incompativel em comparacao - string com int */
+    if (nome < 2) {
+        valor = 1;
+    }
+
+    /* ERRO: Condicao invalida - string nao pode ser avaliada como logica */
+    if (nome) {
+        valor = 2;
+    }
+
+    /* ERRO: Tipo incompativel em expressao logica - operador '&&' com string */
+    valor = nome && 1;
+
+    /* ERRO: Tipo incompativel em expressao logica - operador unario '!' */
+    valor = !nome;
+
+    /* ERRO: Tipo incompativel em operacao bit a bit - '&' exige inteiros */
+    valor = media & 1;
+
+    /* ERRO: Tipo incompativel em operacao bit a bit - operador unario '~' */
+    valor = ~media;
+
+    /* ---------- uso indevido de identificadores ---------- */
+
+    /* ERRO: Uso indevido de funcao - 'dobro' usado como se fosse variavel */
+    valor = dobro + 1;
+
+    /* ERRO: Destino invalido em atribuicao - uma funcao nao recebe valor */
+    dobro = 5;
+
+    /* ERRO: Identificador nao e funcao - 'valor' e uma variavel */
+    valor(1);
+
+    /* ---------- assinatura das chamadas de funcao ---------- */
+
+    /* ERRO: Funcao nao declarada - 'somar' nao existe */
+    somar(valor, 2);
+
+    /* ERRO: Numero de argumentos incompativel - 'dobro' espera 1 argumento */
+    valor = dobro(valor, 3);
+
+    /* ERRO: Tipo de argumento incompativel - string onde se espera int */
+    valor = dobro(nome);
+
+    /* ---------- valor void usado como valor ---------- */
+
+    /* ERROS: Uso de valor void + Tipo incompativel em atribuicao */
+    valor = imprimir(valor);
+
+    /* ERROS: Uso de valor void + Argumento invalido em write */
+    write(imprimir(valor));
+
+    /* ---------- comando de controle fora de contexto ---------- */
+
+    /* ERRO: Comando break fora de laco - nao esta dentro de while/for/do */
+    break;
+
+    /* ---------- chamadas corretas, apenas para registrar o uso ---------- */
+    valor = soma(1, 2);
+    media = semRetorno(1, 2);
+    valor = semExpressao();
+    valor = tipoErrado();
+    semValor();
+
+    return 0;
+}
